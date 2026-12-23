@@ -5,6 +5,7 @@
 
 import { verificationService } from '../api/verification.service.js';
 import { createOTPInput, addOTPStyles } from '../components/otp-input.js';
+import { escapeHtml } from '../utils/html.js';
 
 let emailOTPComponent = null;
 let phoneOTPComponent = null;
@@ -83,7 +84,7 @@ function generateVerificationHTML() {
                                     <div class="icon-badge">📧</div>
                                     <div>
                                         <h3>Email Verification</h3>
-                                        <p class="masked-value">${email}</p>
+                                        <p class="masked-value">${escapeHtml(email)}</p>
                                     </div>
                                     ${emailVerified ? '<span class="verified-badge">✓ Verified</span>' : ''}
                                 </div>
@@ -117,7 +118,7 @@ function generateVerificationHTML() {
                                     <div class="icon-badge">📱</div>
                                     <div>
                                         <h3>Phone Verification</h3>
-                                        <p class="masked-value">${phone}</p>
+                                        <p class="masked-value">${escapeHtml(phone)}</p>
                                     </div>
                                     ${phoneVerified ? '<span class="verified-badge">✓ Verified</span>' : ''}
                                 </div>

@@ -7,6 +7,7 @@ import User from '../models/User.js';
 import { generateOTP, hashOTP, verifyOTP, getOTPExpiry, isOTPExpired, isMaxAttemptsExceeded } from '../services/otp.service.js';
 import { sendVerificationOTP } from '../services/email.service.js';
 import { sendOTPSMS, sendVerificationSuccessSMS } from '../services/sms.service.js';
+import logger from '../utils/logger.js';
 
 const OTP_RATE_LIMIT_MINUTES = parseInt(process.env.OTP_RATE_LIMIT_MINUTES) || 2;
 
@@ -64,7 +65,7 @@ export async function sendEmailOTP(req, res) {
             email: user.email.replace(/(.{2})(.*)(@.*)/, '$1***$3') // Mask email
         });
     } catch (error) {
-        console.error('Send email OTP error:', error);
+        logger.error('Send email OTP error', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Failed to send OTP. Please try again.'
@@ -154,7 +155,7 @@ export async function verifyEmail(req, res) {
             verificationStatus: user.verificationStatus
         });
     } catch (error) {
-        console.error('Verify email error:', error);
+        logger.error('Verify email error', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Verification failed. Please try again.'
@@ -216,7 +217,7 @@ export async function sendPhoneOTP(req, res) {
             phone: user.phone.replace(/(\d{2})(\d{4})(\d{4})/, '$1****$3') // Mask phone
         });
     } catch (error) {
-        console.error('Send phone OTP error:', error);
+        logger.error('Send phone OTP error', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Failed to send OTP. Please try again.'
@@ -309,7 +310,7 @@ export async function verifyPhone(req, res) {
             verificationStatus: user.verificationStatus
         });
     } catch (error) {
-        console.error('Verify phone error:', error);
+        logger.error('Verify phone error', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Verification failed. Please try again.'
@@ -339,7 +340,7 @@ export async function getVerificationStatus(req, res) {
             }
         });
     } catch (error) {
-        console.error('Get verification status error:', error);
+        logger.error('Get verification status error', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Failed to fetch verification status'

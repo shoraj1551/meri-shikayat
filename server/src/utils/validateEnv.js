@@ -82,6 +82,15 @@ export const validateEnvironment = () => {
         }
     }
 
+    if (process.env.SENTRY_DSN) {
+        try {
+            const url = new URL(process.env.SENTRY_DSN);
+            if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Unsupported protocol');
+        } catch {
+            errors.push('SENTRY_DSN must be a valid HTTP(S) URL');
+        }
+    }
+
     // Display errors and warnings
     if (errors.length > 0) {
         logger.error('ENVIRONMENT VALIDATION ERRORS');

@@ -251,8 +251,6 @@ export function renderLocationSetupPage() {
         const saveButton = document.getElementById('saveLocation');
         const errorDiv = document.getElementById('saveError');
 
-        console.log('Save button clicked'); // Debug log
-
         const locationData = {
             pincode: document.getElementById('previewPincode').value.trim(),
             village: document.getElementById('previewVillage').value.trim(),
@@ -262,8 +260,6 @@ export function renderLocationSetupPage() {
             country: 'India',
             coordinates: currentLocationData?.coordinates
         };
-
-        console.log('Location data:', locationData); // Debug log
 
         // Validate required fields
         if (!locationData.pincode || !locationData.city || !locationData.state) {
@@ -279,9 +275,7 @@ export function renderLocationSetupPage() {
             saveButton.disabled = true;
             saveButton.textContent = 'Saving...';
 
-            console.log('Calling updateUserLocation API...'); // Debug log
             const response = await locationService.updateUserLocation(locationData);
-            console.log('API Response:', response); // Debug log
 
             if (response.success) {
                 saveButton.textContent = 'Saved! Redirecting...';

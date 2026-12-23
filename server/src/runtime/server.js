@@ -142,6 +142,8 @@ export async function startConfiguredServer() {
     await import('../config/env.js');
     const { validateEnvironment } = await import('../utils/validateEnv.js');
     validateEnvironment();
+    const { initSentry } = await import('../config/sentry.js');
+    initSentry();
     const { databaseAdapter, redisAdapter } = await import('./dependencies.js');
     return startServer({ database: databaseAdapter, redis: redisAdapter, handleSignals: true });
 }

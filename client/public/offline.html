@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#667eea">
     <title>Offline - Meri Shikayat</title>
     <style>
         * {
@@ -129,6 +130,12 @@
             left: 0;
             color: #10b981;
             font-weight: bold;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .offline-icon {
+                animation: none;
+            }
         }
 
         @media (max-width: 767px) {

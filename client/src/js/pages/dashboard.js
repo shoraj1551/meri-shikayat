@@ -477,7 +477,7 @@ function renderComplaintMedia(rawMedia) {
     const url = safeUrl(rawMedia?.url);
     if (!url) return '';
     const label = escapeHtml(rawMedia.filename || 'Complaint attachment');
-    if (rawMedia.type === 'image') return `<img src="${url}" alt="${label}" loading="lazy">`;
+    if (rawMedia.type === 'image') return `<img src="${url}" alt="${label}" loading="lazy" decoding="async">`;
     if (rawMedia.type === 'video') return `<video src="${url}" controls preload="metadata" aria-label="${label}"></video>`;
     if (rawMedia.type === 'audio') return `<audio src="${url}" controls preload="metadata" aria-label="${label}"></audio>`;
     return `<a href="${url}" target="_blank" rel="noopener noreferrer">Open ${label}</a>`;
@@ -557,7 +557,7 @@ function renderFeedItem(complaint) {
                 <p class="feed-description">${truncateText(complaint.description, 100)}</p>
                 ${complaint.media && complaint.media.length > 0 ? `
                     <div class="feed-media-preview">
-                        <img src="${complaint.media[0]}" alt="Complaint media" />
+                        <img src="${safeUrl(complaint.media[0])}" alt="Complaint media" loading="lazy" decoding="async" />
                     </div>
                 ` : ''}
             </div>

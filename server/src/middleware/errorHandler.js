@@ -6,6 +6,7 @@
 import crypto from 'crypto';
 import logger from '../utils/logger.js';
 import { AppError } from '../utils/errors.js';
+import { captureServerException } from '../config/sentry.js';
 
 /**
  * Generate unique error ID for tracking
@@ -171,6 +172,16 @@ export const errorHandler = (err, req, res, next) => {
 
     // Log the error
     logError(error, req, errorId);
+
+    // Report unexpected server errors to Sentry when configured
+    if (error.statusCode >= 500) {
+        captureServerException(error, {
+            errorId,
+            statusCode: error.statusCode,
+            method: req.method,
+            path: req.path
+        });
+    }
 
     // Determine environment
     const isDevelopment = process.env.NODE_ENV === 'development';

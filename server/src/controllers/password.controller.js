@@ -197,7 +197,7 @@ export async function verifyResetOTP(req, res) {
             }
         });
     } catch (error) {
-        console.error('Error in verifyResetOTP:', error);
+        logger.error('Error in verifyResetOTP', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error. Please try again later.'
@@ -277,7 +277,7 @@ export async function resetPassword(req, res) {
             message: 'Password reset successful. Please login with your new password.'
         });
     } catch (error) {
-        console.error('Error in resetPassword:', error);
+        logger.error('Error in resetPassword', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error. Please try again later.'

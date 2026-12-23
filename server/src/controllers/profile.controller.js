@@ -4,8 +4,20 @@
  */
 
 import User from '../models/User.js';
-import fs from 'fs';
+import { unlink } from 'node:fs/promises';
 import path from 'path';
+import logger from '../utils/logger.js';
+
+async function removeFileIfExists(filePath) {
+    if (!filePath) return;
+    try {
+        await unlink(filePath);
+    } catch (error) {
+        if (error.code !== 'ENOENT') {
+            logger.error('Profile file cleanup failed', { error: error.message });
+        }
+    }
+}
 
 // ========================================
 // GET PROFILE
@@ -21,17 +33,19 @@ export const getProfile = async (req, res) => {
             });
         }
 
-        // Calculate profile completion
+        // Calculate profile completion (only write when value changes)
         const completion = calculateProfileCompletion(user);
-        user.profileCompletion = completion;
-        await user.save();
+        if (user.profileCompletion !== completion) {
+            user.profileCompletion = completion;
+            await user.save();
+        }
 
         res.status(200).json({
             success: true,
             data: user
         });
     } catch (error) {
-        console.error('Get Profile Error:', error);
+        logger.error('Get Profile Error', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Failed to fetch profile',
@@ -103,7 +117,7 @@ export const updatePersonalInfo = async (req, res) => {
             data: user
         });
     } catch (error) {
-        console.error('Update Personal Info Error:', error);
+        logger.error('Update Personal Info Error', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Failed to update personal information',
@@ -162,7 +176,7 @@ export const updateEducation = async (req, res) => {
             data: user
         });
     } catch (error) {
-        console.error('Update Education Error:', error);
+        logger.error('Update Education Error', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Failed to update education information',
@@ -216,7 +230,7 @@ export const updateWork = async (req, res) => {
             data: user
         });
     } catch (error) {
-        console.error('Update Work Error:', error);
+        logger.error('Update Work Error', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Failed to update work information',
@@ -261,7 +275,7 @@ export const updateSocialLinks = async (req, res) => {
             data: user
         });
     } catch (error) {
-        console.error('Update Social Links Error:', error);
+        logger.error('Update Social Links Error', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Failed to update social links',
@@ -314,7 +328,7 @@ export const updatePreferences = async (req, res) => {
             data: user
         });
     } catch (error) {
-        console.error('Update Preferences Error:', error);
+        logger.error('Update Preferences Error', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Failed to update preferences',
@@ -339,7 +353,7 @@ export const uploadProfilePicture = async (req, res) => {
         const user = await User.findById(req.user.id);
 
         if (!user) {
-            if (req.file?.path && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+            await removeFileIfExists(req.file?.path);
             return res.status(404).json({
                 success: false,
                 message: 'User not found'
@@ -365,11 +379,7 @@ export const uploadProfilePicture = async (req, res) => {
         // Delete the replaced file only after the new database reference commits.
         if (oldPublicId && oldPublicId !== req.file.filename) {
             const oldFilePath = path.resolve(process.env.UPLOAD_PATH || 'uploads', 'profiles', path.basename(oldPublicId));
-            try {
-                if (fs.existsSync(oldFilePath)) fs.unlinkSync(oldFilePath);
-            } catch (cleanupError) {
-                console.error('Old profile picture cleanup failed:', cleanupError.message);
-            }
+            await removeFileIfExists(oldFilePath);
         }
 
         res.status(200).json({
@@ -382,13 +392,9 @@ export const uploadProfilePicture = async (req, res) => {
         });
     } catch (error) {
         if (!saved && req.file?.path) {
-            try {
-                if (fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
-            } catch (cleanupError) {
-                console.error('New profile picture cleanup failed:', cleanupError.message);
-            }
+            await removeFileIfExists(req.file.path);
         }
-        console.error('Upload Profile Picture Error:', error);
+        logger.error('Upload Profile Picture Error', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Failed to upload profile picture',
@@ -424,9 +430,7 @@ export const deleteProfilePicture = async (req, res) => {
             'profiles',
             path.basename(user.profilePicture.publicId || user.profilePicture.url)
         );
-        if (fs.existsSync(filePath)) {
-            fs.unlinkSync(filePath);
-        }
+        await removeFileIfExists(filePath);
 
         // Remove from database
         user.profilePicture = undefined;
@@ -440,7 +444,7 @@ export const deleteProfilePicture = async (req, res) => {
             message: 'Profile picture deleted successfully'
         });
     } catch (error) {
-        console.error('Delete Profile Picture Error:', error);
+        logger.error('Delete Profile Picture Error', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Failed to delete profile picture',
@@ -454,7 +458,7 @@ export const deleteProfilePicture = async (req, res) => {
 // ========================================
 export const getStats = async (req, res) => {
     try {
-        const user = await User.findById(req.user.id).select('stats');
+        const user = await User.findById(req.user.id).select('stats').lean();
 
         if (!user) {
             return res.status(404).json({
@@ -476,7 +480,7 @@ export const getStats = async (req, res) => {
             }
         });
     } catch (error) {
-        console.error('Get Stats Error:', error);
+        logger.error('Get Stats Error', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Failed to fetch stats',
@@ -507,7 +511,7 @@ export const getBadges = async (req, res) => {
             data: user.badges || []
         });
     } catch (error) {
-        console.error('Get Badges Error:', error);
+        logger.error('Get Badges Error', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Failed to fetch badges',

@@ -7,6 +7,7 @@ import User from '../models/User.js';
 import { createPendingAdmin } from '../utils/adminUtils.js';
 import jwt from 'jsonwebtoken';
 import { betaFeatureUnavailable } from '../middleware/betaRestrictions.js';
+import logger from '../utils/logger.js';
 
 // Generate JWT token
 const generateToken = (user) => {
@@ -86,7 +87,7 @@ export const registerGeneralUser = async (req, res) => {
             }
         });
     } catch (error) {
-        console.error('General user registration error:', error);
+        logger.error('General user registration error', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error during registration'
@@ -158,7 +159,7 @@ export const registerAdmin = async (req, res) => {
                 message: 'An account with this email, phone, or employee ID already exists'
             });
         }
-        console.error('Admin registration error:', error);
+        logger.error('Admin registration error', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error during admin registration'
@@ -266,7 +267,7 @@ export const registerContractor = async (req, res) => {
             }
         });
     } catch (error) {
-        console.error('Contractor registration error:', error);
+        logger.error('Contractor registration error', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error during contractor registration'

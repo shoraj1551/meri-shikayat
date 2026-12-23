@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'meri-shikayat-v2';
+const CACHE_NAME = 'meri-shikayat-v3';
 const API_BASE_URL = new URL(self.location.href).searchParams.get('apiBase') || '/api/v1';
 const PRECACHE_ASSETS = self.__PRECACHE_MANIFEST || [
     '/',
@@ -59,6 +59,7 @@ self.addEventListener('fetch', (event) => {
     }
 
     if (event.request.method !== 'GET') return;
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
     // Static assets use stale-while-revalidate. Navigations fall back to the
     // cached app shell and then the dedicated offline page.

@@ -1,6 +1,7 @@
 import webpush from 'web-push';
 import mongoose from 'mongoose';
 import User from '../models/User.js';
+import logger from '../utils/logger.js';
 
 const publicVapidKey = process.env.VAPID_PUBLIC_KEY;
 const privateVapidKey = process.env.VAPID_PRIVATE_KEY;
@@ -64,7 +65,7 @@ export const subscribe = async (req, res) => {
 
         res.status(201).json({ success: true, message: 'Push subscription saved' });
     } catch (error) {
-        console.error('Error saving push subscription:', error);
+        logger.error('Error saving push subscription', { error: error.message, stack: error.stack });
         res.status(500).json({ error: 'Failed to subscribe' });
     }
 };
@@ -75,7 +76,7 @@ export const unsubscribe = async (req, res) => {
         if (!user) return res.status(404).json({ success: false, message: 'User not found' });
         res.json({ success: true, message: 'Push subscription removed' });
     } catch (error) {
-        console.error('Error removing push subscription:', error);
+        logger.error('Error removing push subscription', { error: error.message, stack: error.stack });
         res.status(500).json({ success: false, message: 'Failed to unsubscribe' });
     }
 };
@@ -113,7 +114,7 @@ export const sendTestNotification = async (req, res) => {
         if ([404, 410].includes(error.statusCode) && req.body?.userId) {
             await User.findByIdAndUpdate(req.body.userId, { $unset: { pushSubscription: 1 } }).catch(() => {});
         }
-        console.error('Error sending notification:', error);
+        logger.error('Error sending notification', { error: error.message, stack: error.stack });
         res.status(500).json({ error: 'Failed to send notification' });
     }
 };
@@ -133,7 +134,7 @@ export const sendNotificationToUser = async (userId, payload) => {
         if ([404, 410].includes(error.statusCode)) {
             await User.findByIdAndUpdate(userId, { $unset: { pushSubscription: 1 } }).catch(() => {});
         }
-        console.error(`Failed to send push to user ${userId}:`, error);
+        logger.error('Failed to send push notification', { userId: String(userId), error: error.message });
     }
     return false;
 };

@@ -5,6 +5,9 @@
 
 import { fetchAllDepartments } from '../services/authorities.service.js';
 import { Loading } from '../components/loading.js';
+import { escapeHtml } from '../utils/html.js';
+
+const safeColor = (color) => /^#[0-9a-fA-F]{3,8}$/.test(String(color || '').trim()) ? String(color).trim() : '#667eea';
 
 export async function renderAuthoritiesPage() {
     const app = document.getElementById('app');
@@ -47,7 +50,7 @@ export async function renderAuthoritiesPage() {
                             <div class="authorities-stats-grid">
                                 <div class="auth-stat-card">
                                     <div class="stat-icon">🏛️</div>
-                                    <div class="stat-number">${stats.totalDepartments}</div>
+                                    <div class="stat-number">${escapeHtml(stats.totalDepartments)}</div>
                                     <div class="stat-label">Connected Departments</div>
                                 </div>
                                 <div class="auth-stat-card">
@@ -76,12 +79,12 @@ export async function renderAuthoritiesPage() {
                             
                             <div class="authorities-grid">
                                 ${primaryAuthorities.map(auth => `
-                                    <a href="/authorities/${auth.code}" class="authority-card" data-id="${auth.code}">
-                                        <div class="authority-icon" style="background: ${auth.color}">
-                                            ${auth.icon}
+                                    <a href="/authorities/${escapeHtml(encodeURIComponent(auth.code))}" class="authority-card" data-id="${escapeHtml(auth.code)}">
+                                        <div class="authority-icon" style="background: ${safeColor(auth.color)}">
+                                            ${escapeHtml(auth.icon)}
                                         </div>
-                                        <h3>${auth.name}</h3>
-                                        <p class="hindi-name" lang="hi">${auth.nameHindi}</p>
+                                        <h3>${escapeHtml(auth.name)}</h3>
+                                        <p class="hindi-name" lang="hi">${escapeHtml(auth.nameHindi)}</p>
                                         <div class="view-details">View Details →</div>
                                     </a>
                                 `).join('')}
@@ -97,12 +100,12 @@ export async function renderAuthoritiesPage() {
                                 
                                 <div class="authorities-grid">
                                     ${additionalAuthorities.map(auth => `
-                                        <a href="/authorities/${auth.code}" class="authority-card" data-id="${auth.code}">
-                                            <div class="authority-icon" style="background: ${auth.color}">
-                                                ${auth.icon}
+                                        <a href="/authorities/${escapeHtml(encodeURIComponent(auth.code))}" class="authority-card" data-id="${escapeHtml(auth.code)}">
+                                            <div class="authority-icon" style="background: ${safeColor(auth.color)}">
+                                                ${escapeHtml(auth.icon)}
                                             </div>
-                                            <h3>${auth.name}</h3>
-                                            <p class="hindi-name" lang="hi">${auth.nameHindi}</p>
+                                            <h3>${escapeHtml(auth.name)}</h3>
+                                            <p class="hindi-name" lang="hi">${escapeHtml(auth.nameHindi)}</p>
                                             <div class="view-details">View Details →</div>
                                         </a>
                                     `).join('')}

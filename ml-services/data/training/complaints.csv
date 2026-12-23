@@ -5,51 +5,159 @@ roads,Large cracks have appeared across the public street
 roads,Construction debris has damaged the service road
 roads,The highway shoulder needs urgent repair
 roads,Uneven road and missing asphalt make driving dangerous
+roads,Multiple potholes opened up on the sector link road after rain
+roads,The speed breaker near the school has no paint or warning sign
+roads,Broken concrete slabs on the colony road damage two wheelers
+roads,The flyover expansion joint is loose and noisy for vehicles
+roads,Gravel and mud left after pipeline digging ruin the road
+roads,A deep crater at the main chowk slows down morning traffic
+roads,Footpath tiles are broken and pedestrians must walk on the road
+roads,The village approach road has washed away during monsoon
+roads,Fresh asphalt paving stopped halfway leaving a steep road edge
+roads,Road divider blocks are smashed and scattered across the lane
+roads,Slippery tar patches near the signal cause bikes to skid
+roads,Emergency vehicles struggle on the badly damaged ward road
 water_supply,No water supply has reached our locality since morning
 water_supply,A drinking water pipe is leaking near the school
 water_supply,Dirty discoloured water is coming from household taps
 water_supply,Residents face severe water shortage every evening
 water_supply,The municipal water connection has broken
 water_supply,Low water pressure affects the entire neighbourhood
+water_supply,Foul smelling tap water poses a health risk to children
+water_supply,The overhead water tank has not been cleaned in months
+water_supply,Main water pipeline burst floods the lane while wasting water
+water_supply,Water tanker has not arrived in our ward for three days
+water_supply,Valve operator did not release morning drinking water supply
+water_supply,New borewell connection in the colony has stopped working
+water_supply,Rusty brown water flows whenever supply resumes in the morning
+water_supply,Illegal motor pumps reduce water pressure for upper floors
+water_supply,Public drinking water kiosk near the hospital is completely dry
+water_supply,Irregular water supply timings leave families without storage
+water_supply,Broken water meter chamber continues leaking clean water daily
+water_supply,Hard muddy water from the supply line clogs home filters
 sanitation,Garbage has not been collected for several days
 sanitation,Public streets are dirty and need cleaning
 sanitation,Waste bins are overflowing beside the residential block
 sanitation,Illegal dumping is creating unhygienic conditions
 sanitation,Trash and household waste cover the footpath
 sanitation,Sanitation workers have missed the collection route
+sanitation,Open garbage dump near the vegetable market attracts stray dogs
+sanitation,Dry and wet waste are mixed because segregated bins are missing
+sanitation,Sweeper has not cleaned our lane for over a week
+sanitation,Plastic waste is piled behind the community hall wall
+sanitation,Construction rubble and trash block the public parking lot
+sanitation,Public toilet near the railway station is filthy and locked
+sanitation,Stinking food waste from restaurants is dumped on the street
+sanitation,Door to door waste collection van skipped our colony again
+sanitation,Rotting garbage heap near the school gate spreads mosquitoes
+sanitation,Dead animal carcass needs urgent sanitary removal from road
+sanitation,Community dustbin is broken and garbage spills onto the lane
+sanitation,Market area remains littered after evening vendors leave
 electricity,There has been a power outage for eight hours
 electricity,Dangerous electrical wires are hanging from a pole
 electricity,The local transformer is not working
 electricity,Frequent voltage fluctuations damage home appliances
 electricity,Sparks are coming from the electricity junction box
 electricity,Several homes have no electric power supply
+electricity,Unscheduled power cuts disrupt evening study and work
+electricity,Live overhead cable snapped during the storm and lies on road
+electricity,Leaning electric pole near the park could collapse anytime
+electricity,Open meter distribution box has exposed live terminals
+electricity,Substation breaker trips repeatedly every afternoon in summer
+electricity,Burnt feeder line left the entire housing block in darkness
+electricity,Power supply phase failure affects half of the street homes
+electricity,Illegal electricity tapping creates short circuit risk nearby
+electricity,High tension line hangs too low above rooftop terraces
+electricity,Smart electricity meter shows faulty reading after power surge
+electricity,Transformer oil is leaking onto the ground beneath the pole
+electricity,Delayed restoration after blackout leaves elderly residents stuck
 street_lights,Street lights are not working on this road
 street_lights,The lane remains dark at night due to broken lamps
 street_lights,A damaged streetlight pole may fall
 street_lights,More public lighting is needed near the bus stop
 street_lights,All lamp posts in the colony are switched off
 street_lights,The street light keeps flickering every night
+street_lights,LED street lamps stay on all day wasting electricity
+street_lights,Footpath outside the metro exit has zero night lighting
+street_lights,Timer switch for ward street lights is malfunctioning
+street_lights,Broken glass cover on the street light pole looks unsafe
+street_lights,Dark alley behind the school needs a new LED lamp post
+street_lights,High mast floodlight at the main crossing stopped glowing
+street_lights,Solar street light battery died and lamp stays off at night
+street_lights,Rusty streetlight arm bends dangerously over parked cars
+street_lights,Park perimeter lights failed leaving evening walkers in dark
+street_lights,Five consecutive lamp posts are dead along the ring road
+street_lights,Faulty underground cable cut power to every street lamp
+street_lights,Women feel unsafe because colony entry road has no lighting
 drainage,The drain is overflowing into nearby homes
 drainage,Blocked drainage is causing flooding after rain
 drainage,Sewage water is flowing across the road
 drainage,An open manhole is creating a public hazard
 drainage,The sewer line is blocked and smells terrible
 drainage,Stormwater drains need urgent cleaning
+drainage,Choked nullah fills the street with dirty stagnant water
+drainage,Manhole cover is broken right in the middle of the lane
+drainage,Wastewater backs up into ground floor bathrooms every night
+drainage,Sludge cleared from the drain was left piling on the road
+drainage,Rainwater waterlogging makes the underpass impassable for cars
+drainage,Culvert near the bridge is completely clogged with plastic
+drainage,Cracked sewer pipe leaks foul water beside the water main
+drainage,Sunken manhole lid causes traffic jerks and bike accidents
+drainage,Mosquitoes breed heavily in stagnant clogged roadside drains
+drainage,Missing grate over roadside storm drain traps pedestrians
+drainage,Sewage pumping station malfunction floods the low lying area
+drainage,Roadside drainage slope is wrong so water never flows away
 parks_gardens,The public park has broken benches and equipment
 parks_gardens,Grass and bushes in the garden are overgrown
 parks_gardens,Playground equipment is damaged and unsafe
 parks_gardens,Trees in the municipal park need pruning
 parks_gardens,The community garden has not been maintained
 parks_gardens,Park pathways and boundary fencing are broken
+parks_gardens,Swings and slides in the children park have sharp rusted edges
+parks_gardens,Fallen tree branch blocks the morning walking track
+parks_gardens,Park gate lock is broken allowing stray cattle inside
+parks_gardens,Garden sprinkler system leaks flooding the lawn muddily
+parks_gardens,Open gym exercise machines in the park are jammed or broken
+parks_gardens,Dead dry plants in the central park need fresh replanting
+parks_gardens,Jogging track surface in the park has cracked badly
+parks_gardens,Weed growth and standing water spoil the botanical garden
+parks_gardens,Drinking fountain inside the municipal garden is out of order
+parks_gardens,Park caretaker never opens the public garden on schedule
+parks_gardens,Large overhanging tree leans dangerously over the park wall
+parks_gardens,Benches for senior citizens in the green belt are missing
 public_transport,The bus stop shelter is damaged
 public_transport,Public buses do not stop at the marked stand
 public_transport,The bus timetable display is missing
 public_transport,Commuters need a safe public transport shelter
 public_transport,The transit station has broken seating
 public_transport,Bus service is repeatedly delayed on this route
+public_transport,City bus frequency dropped sharply during peak office hours
+public_transport,Auto stand encroachment blocks buses from pulling into bay
+public_transport,Overcrowded route buses skip stops near the college campus
+public_transport,Roof of the rain shelter at the bus stop leaks heavily
+public_transport,Last evening bus departs early stranding daily commuters
+public_transport,Electronic arrival board at the terminal shows wrong times
+public_transport,Bus conductor refuses to accept valid student concession pass
+public_transport,Pedestrian crossing outside the bus depot lacks safe barriers
+public_transport,No wheelchair ramp exists at the local transit boarding platform
+public_transport,Public feeder van route to the metro station was cancelled
+public_transport,Broken railing at the bus queue bay risks passenger injury
+public_transport,Shuttle bus stops far from the main hospital gate entrance
 other,A civic facility has an issue that needs manual review
 other,I need help identifying the correct municipal department
 other,This public service problem does not match listed categories
 other,A general community concern requires official attention
 other,Please inspect this miscellaneous civic complaint
 other,The issue affects residents but its type is unclear
+other,Noise pollution from an unauthorized late night loudspeaker
+other,Stray cattle roam aggressively inside the residential market
+other,Illegal hoarding blocks visibility near the public building
+other,Encroachment on common community land needs official verification
+other,Building permit violation causes trouble for neighbouring houses
+other,Requesting clarity on ward office timings and grievance desk
+other,General suggestion to improve citizen service response speed
+other,Public notice board near the panchayat office is missing
+other,Feedback regarding delay in processing a municipal certificate
+other,Unregistered kiosk occupies the corner of the community square
+other,Civic grievance involves multiple departments needing joint review
+other,General enquiry about local municipal ward helpline contacts

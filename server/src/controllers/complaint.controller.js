@@ -6,6 +6,7 @@ import { persistComplaintSubmission } from '../services/complaint-persistence.se
 import { enrichComplaintWithML } from '../services/complaint-enrichment.service.js';
 import { emitNewComplaint } from '../services/complaint-events.service.js';
 import { resolveComplaintCategoryLabel } from '../config/complaintTaxonomy.js';
+import logger from '../utils/logger.js';
 
 const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const NEARBY_RADIUS_METRES = 25000;
@@ -23,7 +24,7 @@ async function removeUploadedFile(file) {
     try {
         await unlink(file.path);
     } catch (error) {
-        if (error.code !== 'ENOENT') console.error('Complaint upload cleanup failed:', error);
+        if (error.code !== 'ENOENT') logger.error('Complaint upload cleanup failed', { error: error.message });
     }
 }
 
@@ -211,7 +212,7 @@ export const createComplaint = async (req, res) => {
         if (error.statusCode === 400) {
             return res.status(400).json({ success: false, message: error.message });
         }
-        console.error('Create Complaint Error:', error);
+        logger.error('Create Complaint Error', { error: error.message, stack: error.stack });
         if (error.name === 'ValidationError') {
             const messages = Object.values(error.errors).map(val => val.message);
             return res.status(400).json({
@@ -232,6 +233,7 @@ export const createComplaint = async (req, res) => {
 
 export const getMyComplaints = async (req, res) => {
     try {
+        const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 100));
         const complaints = await Complaint.find({ user: req.user.id })
             .populate({
                 path: 'category',
@@ -249,6 +251,7 @@ export const getMyComplaints = async (req, res) => {
                 options: { strictPopulate: false }
             })
             .sort({ createdAt: -1 })
+            .limit(limit)
             .lean(); // Use lean for better performance
 
         res.json({
@@ -257,8 +260,7 @@ export const getMyComplaints = async (req, res) => {
             data: complaints
         });
     } catch (error) {
-        console.error('Get My Complaints Error:', error);
-        console.error('Error stack:', error.stack);
+        logger.error('Get My Complaints Error', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error while fetching complaints',
@@ -298,7 +300,7 @@ export const getNearbyComplaints = async (req, res) => {
             data: complaints
         });
     } catch (error) {
-        console.error('Get Nearby Complaints Error:', error);
+        logger.error('Get Nearby Complaints Error', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error while fetching nearby complaints'

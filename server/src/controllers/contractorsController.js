@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import Contractor from '../models/Contractor.js';
 import ContractorAssignment from '../models/ContractorAssignment.js';
+import logger from '../utils/logger.js';
 
 const PUBLIC_CONTRACTOR_FIELDS = [
     '_id', 'companyName', 'companyNameHindi', 'city', 'state',
@@ -90,7 +91,7 @@ export const getAllContractors = async (req, res) => {
             data: formattedContractors
         });
     } catch (error) {
-        console.error('Error fetching contractors:', error);
+        logger.error('Error fetching contractors', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Error fetching contractors'
@@ -151,7 +152,7 @@ export const getContractorById = async (req, res) => {
             data: response
         });
     } catch (error) {
-        console.error('Error fetching contractor details:', error);
+        logger.error('Error fetching contractor details', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Error fetching contractor details'
@@ -201,7 +202,7 @@ export const getContractorStatistics = async (req, res) => {
             data: stats
         });
     } catch (error) {
-        console.error('Error fetching contractor statistics:', error);
+        logger.error('Error fetching contractor statistics', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Error fetching contractor statistics'

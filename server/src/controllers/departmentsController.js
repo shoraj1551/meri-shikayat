@@ -2,6 +2,7 @@ import Department from '../models/Department.js';
 import DepartmentOffice from '../models/DepartmentOffice.js';
 import DepartmentPersonnel from '../models/DepartmentPersonnel.js';
 import DepartmentStatistics from '../models/DepartmentStatistics.js';
+import logger from '../utils/logger.js';
 
 /**
  * Get all departments with basic info
@@ -11,14 +12,15 @@ export const getAllDepartments = async (req, res) => {
     try {
         const departments = await Department.find({ isActive: true })
             .select('code name nameHindi icon category color description')
-            .sort({ category: 1, name: 1 });
+            .sort({ category: 1, name: 1 })
+            .lean();
 
         res.json({
             success: true,
             data: departments
         });
     } catch (error) {
-        console.error('Error fetching departments:', error);
+        logger.error('Error fetching departments', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Error fetching departments',
@@ -35,8 +37,7 @@ export const getDepartmentByCode = async (req, res) => {
     try {
         const { code } = req.params;
 
-        // Find department
-        const department = await Department.findOne({ code, isActive: true });
+        const department = await Department.findOne({ code, isActive: true }).lean();
 
         if (!department) {
             return res.status(404).json({
@@ -45,27 +46,24 @@ export const getDepartmentByCode = async (req, res) => {
             });
         }
 
-        // Get all-time statistics
-        const statistics = await DepartmentStatistics.findOne({
-            department: department._id,
-            periodType: 'all_time'
-        });
+        const [statistics, offices, personnel] = await Promise.all([
+            DepartmentStatistics.findOne({
+                department: department._id,
+                periodType: 'all_time'
+            }).lean(),
+            DepartmentOffice.find({
+                department: department._id,
+                isActive: true
+            }).select('-__v').lean(),
+            DepartmentPersonnel.find({
+                department: department._id,
+                isActive: true
+            })
+                .sort({ hierarchyLevel: 1 })
+                .select('-__v')
+                .lean()
+        ]);
 
-        // Get offices
-        const offices = await DepartmentOffice.find({
-            department: department._id,
-            isActive: true
-        }).select('-__v');
-
-        // Get personnel
-        const personnel = await DepartmentPersonnel.find({
-            department: department._id,
-            isActive: true
-        })
-            .sort({ hierarchyLevel: 1 })
-            .select('-__v');
-
-        // Format response
         const response = {
             id: department._id,
             code: department.code,
@@ -118,7 +116,7 @@ export const getDepartmentByCode = async (req, res) => {
             data: response
         });
     } catch (error) {
-        console.error('Error fetching department details:', error);
+        logger.error('Error fetching department details', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Error fetching department details',
@@ -135,7 +133,7 @@ export const getDepartmentOffices = async (req, res) => {
     try {
         const { code } = req.params;
 
-        const department = await Department.findOne({ code, isActive: true });
+        const department = await Department.findOne({ code, isActive: true }).select('_id').lean();
 
         if (!department) {
             return res.status(404).json({
@@ -147,7 +145,7 @@ export const getDepartmentOffices = async (req, res) => {
         const offices = await DepartmentOffice.find({
             department: department._id,
             isActive: true
-        }).select('-__v');
+        }).select('-__v').lean();
 
         const formattedOffices = offices.map(office => ({
             id: office._id,
@@ -170,7 +168,7 @@ export const getDepartmentOffices = async (req, res) => {
             data: formattedOffices
         });
     } catch (error) {
-        console.error('Error fetching department offices:', error);
+        logger.error('Error fetching department offices', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Error fetching department offices',
@@ -188,7 +186,7 @@ export const getDepartmentStatistics = async (req, res) => {
         const { code } = req.params;
         const { period = 'all_time' } = req.query;
 
-        const department = await Department.findOne({ code, isActive: true });
+        const department = await Department.findOne({ code, isActive: true }).select('_id').lean();
 
         if (!department) {
             return res.status(404).json({
@@ -200,7 +198,7 @@ export const getDepartmentStatistics = async (req, res) => {
         const statistics = await DepartmentStatistics.findOne({
             department: department._id,
             periodType: period
-        });
+        }).lean();
 
         if (!statistics) {
             return res.json({
@@ -244,7 +242,7 @@ export const getDepartmentStatistics = async (req, res) => {
             }
         });
     } catch (error) {
-        console.error('Error fetching department statistics:', error);
+        logger.error('Error fetching department statistics', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Error fetching department statistics',

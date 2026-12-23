@@ -61,7 +61,7 @@ export const registerAdmin = async (req, res) => {
                 message: 'An account with this email, phone, or employee ID already exists'
             });
         }
-        console.error(error);
+        logger.error('Error during admin registration', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error during registration'
@@ -144,7 +144,7 @@ export const loginAdmin = async (req, res) => {
             });
         }
     } catch (error) {
-        console.error(error);
+        logger.error('Error during admin login', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error during login'
@@ -281,7 +281,7 @@ export const verifyAdminOtp = async (req, res) => {
         });
 
     } catch (error) {
-        console.error(error);
+        logger.error('Error during admin OTP verification', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error during OTP verification'
@@ -294,14 +294,14 @@ export const verifyAdminOtp = async (req, res) => {
 // @access  Private (Admin)
 export const getMe = async (req, res) => {
     try {
-        const admin = await Admin.findById(req.admin._id);
+        const admin = await Admin.findById(req.admin._id).lean();
 
         res.json({
             success: true,
             data: admin
         });
     } catch (error) {
-        console.error(error);
+        logger.error('Error fetching admin profile', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error fetching profile'
@@ -314,7 +314,10 @@ export const getMe = async (req, res) => {
 // @access  Private (Super Admin)
 export const getPendingAdmins = async (req, res) => {
     try {
-        const pendingAdmins = await Admin.find({ status: 'pending' }).sort('-createdAt');
+        const pendingAdmins = await Admin.find({ status: 'pending' })
+            .sort('-createdAt')
+            .limit(100)
+            .lean();
 
         res.json({
             success: true,
@@ -322,7 +325,7 @@ export const getPendingAdmins = async (req, res) => {
             data: pendingAdmins
         });
     } catch (error) {
-        console.error(error);
+        logger.error('Error fetching pending admins', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error fetching pending admins'
@@ -373,7 +376,7 @@ export const approveAdmin = async (req, res) => {
             data: admin
         });
     } catch (error) {
-        console.error(error);
+        logger.error('Error approving admin', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error approving admin'
@@ -420,7 +423,7 @@ export const rejectAdmin = async (req, res) => {
             data: admin
         });
     } catch (error) {
-        console.error(error);
+        logger.error('Error rejecting admin', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error rejecting admin'
@@ -447,7 +450,7 @@ export const requestPermissions = async (req, res) => {
             data: request
         });
     } catch (error) {
-        console.error(error);
+        logger.error('Error submitting permission request', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error submitting request'
@@ -462,7 +465,9 @@ export const getPermissionRequests = async (req, res) => {
     try {
         const requests = await PermissionRequest.find({ status: 'pending' })
             .populate('adminId', 'firstName lastName email adminId role')
-            .sort('-createdAt');
+            .sort('-createdAt')
+            .limit(100)
+            .lean();
 
         res.json({
             success: true,
@@ -470,7 +475,7 @@ export const getPermissionRequests = async (req, res) => {
             data: requests
         });
     } catch (error) {
-        console.error(error);
+        logger.error('Error fetching permission requests', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error fetching requests'
@@ -518,7 +523,7 @@ export const approvePermissionRequest = async (req, res) => {
             data: request
         });
     } catch (error) {
-        console.error(error);
+        logger.error('Error approving permission request', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error approving request'
@@ -553,7 +558,7 @@ export const rejectPermissionRequest = async (req, res) => {
             data: request
         });
     } catch (error) {
-        console.error(error);
+        logger.error('Error rejecting permission request', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error rejecting request'
@@ -582,7 +587,7 @@ export const getDashboardStats = async (req, res) => {
             }
         });
     } catch (error) {
-        console.error(error);
+        logger.error('Error fetching admin dashboard stats', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error fetching stats'

@@ -1,5 +1,6 @@
 import Complaint from '../models/Complaint.js';
 import { betaFeatureUnavailable } from '../middleware/betaRestrictions.js';
+import logger from '../utils/logger.js';
 
 // Kept as disabled exports so alternate router imports cannot restore unsafe writes.
 export const createGuestComplaint = betaFeatureUnavailable;
@@ -39,7 +40,7 @@ export async function searchComplaintById(req, res) {
             data: responseData
         });
     } catch (error) {
-        console.error('Search Complaint Error:', error);
+        logger.error('Search Complaint Error', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Failed to search complaint'

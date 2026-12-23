@@ -37,6 +37,10 @@ services:
         value: "false"
       - key: FAST2SMS_API_KEY
         sync: false
+      - key: SENTRY_DSN
+        sync: false
+      - key: SENTRY_TRACES_SAMPLE_RATE
+        value: "0.1"
       - key: CORS_ORIGIN
         value: https://meri-shikayat-prod.vercel.app,https://meri-shikayat-dev.vercel.app,https://meri-shikayat-uat.vercel.app
       # Free-tier ML service sleeps when idle; keep disabled for pilot or upgrade ML plan.

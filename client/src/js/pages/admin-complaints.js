@@ -45,9 +45,6 @@ export async function renderAdminComplaintsPage() {
                     <a href="/admin/complaints" class="nav-link active">
                         <span class="nav-icon">📝</span> Complaints
                     </a>
-                    <a href="/admin/users" class="nav-link">
-                        <span class="nav-icon">👥</span> Users
-                    </a>
                     ${admin.role === 'super_admin' ? `
                     <a href="/admin/pending" class="nav-link">
                         <span class="nav-icon">⏳</span> Pending Admins

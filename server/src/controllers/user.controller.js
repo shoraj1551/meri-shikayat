@@ -4,6 +4,7 @@
  */
 
 import User from '../models/User.js';
+import logger from '../utils/logger.js';
 
 // @desc    Update user profile
 // @route   PUT /api/users/profile
@@ -66,7 +67,7 @@ export const updateProfile = async (req, res) => {
             }
         });
     } catch (error) {
-        console.error('Error updating profile:', error);
+        logger.error('Error updating profile', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error updating profile'
@@ -126,7 +127,7 @@ export const changePassword = async (req, res) => {
             message: 'Password changed successfully'
         });
     } catch (error) {
-        console.error('Error changing password:', error);
+        logger.error('Error changing password', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error changing password'
@@ -172,7 +173,7 @@ export const updateLocation = async (req, res) => {
             data: user.location
         });
     } catch (error) {
-        console.error('Error updating location:', error);
+        logger.error('Error updating location', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error updating location'

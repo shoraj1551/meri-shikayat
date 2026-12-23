@@ -780,7 +780,6 @@ async function submitComplaint() {
     } catch (error) {
         // Offline Handling
         if (!navigator.onLine && submitData) {
-            console.log('Network failed, attempting offline save...');
             const saved = await window.pwaManager.saveOfflineComplaint(submitData);
 
             if (saved) {

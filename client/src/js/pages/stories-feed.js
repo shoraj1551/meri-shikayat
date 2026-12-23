@@ -126,7 +126,7 @@ function renderStoryMedia(media) {
     const url = safeUrl(media?.url);
     if (!url) return '';
     const label = escapeHtml(media.originalName || media.filename || 'Story attachment');
-    if (media.type === 'image') return `<img src="${url}" alt="${label}" loading="lazy">`;
+    if (media.type === 'image') return `<img src="${url}" alt="${label}" loading="lazy" decoding="async">`;
     if (media.type === 'video') return `<video src="${url}" controls preload="metadata" aria-label="${label}"></video>`;
     if (media.type === 'audio') return `<audio src="${url}" controls preload="metadata" aria-label="${label}"></audio>`;
     return `<a class="story-media-document" href="${url}" target="_blank" rel="noopener noreferrer">Open ${label}</a>`;
@@ -201,8 +201,8 @@ window.shareStory = async (id, title, button) => {
             button.querySelector('.count').textContent = response.shares;
             window.appFeedback.notify('Link copied to clipboard.', { type: 'success' });
         }
-    } catch (e) {
-        console.log('Share canceled');
+    } catch {
+        // User canceled share dialog
     }
 };
 

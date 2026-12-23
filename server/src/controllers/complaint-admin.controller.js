@@ -6,6 +6,9 @@
 import Complaint from '../models/Complaint.js';
 import Admin from '../models/Admin.js';
 import { emitComplaintStatusUpdate } from '../services/complaint-events.service.js';
+import logger from '../utils/logger.js';
+
+const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // @desc    Get all complaints for admin with filters and pagination
 // @route   GET /api/admin/complaints
@@ -29,30 +32,33 @@ export const getComplaints = async (req, res) => {
         if (category) filter.category = category;
         if (assignedTo) filter.assignedTo = assignedTo;
 
-        // Search in title and description
+        // Search in title and description (escaped to prevent ReDoS)
         if (search) {
+            const safeSearch = escapeRegex(String(search).trim().slice(0, 100));
             filter.$or = [
-                { title: { $regex: search, $options: 'i' } },
-                { description: { $regex: search, $options: 'i' } }
+                { title: { $regex: safeSearch, $options: 'i' } },
+                { description: { $regex: safeSearch, $options: 'i' } }
             ];
         }
 
-        // Calculate pagination
-        const skip = (page - 1) * limit;
+        // Clamp pagination
+        const pageNum = Math.max(1, parseInt(page, 10) || 1);
+        const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
+        const skip = (pageNum - 1) * limitNum;
 
-        // Get complaints with populated fields
-        const complaints = await Complaint.find(filter)
-            .populate('user', 'firstName lastName email phone')
-            .populate('assignedTo', 'firstName lastName email')
-            .populate('category')
-            .populate('department')
-            .populate('media')
-            .sort('-createdAt')
-            .limit(parseInt(limit))
-            .skip(skip);
-
-        // Get total count for pagination
-        const total = await Complaint.countDocuments(filter);
+        const [complaints, total] = await Promise.all([
+            Complaint.find(filter)
+                .populate('user', 'firstName lastName email phone')
+                .populate('assignedTo', 'firstName lastName email')
+                .populate('category')
+                .populate('department')
+                .populate('media')
+                .sort('-createdAt')
+                .limit(limitNum)
+                .skip(skip)
+                .lean(),
+            Complaint.countDocuments(filter)
+        ]);
 
         res.json({
             success: true,
@@ -60,14 +66,14 @@ export const getComplaints = async (req, res) => {
                 complaints,
                 pagination: {
                     total,
-                    page: parseInt(page),
-                    limit: parseInt(limit),
-                    pages: Math.ceil(total / limit)
+                    page: pageNum,
+                    limit: limitNum,
+                    pages: Math.ceil(total / limitNum)
                 }
             }
         });
     } catch (error) {
-        console.error('Error fetching complaints:', error);
+        logger.error('Error fetching complaints', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error fetching complaints'
@@ -88,7 +94,8 @@ export const getComplaintById = async (req, res) => {
             .populate('media')
             .populate('adminComments.admin', 'firstName lastName')
             .populate('internalNotes.addedBy', 'firstName lastName')
-            .populate('statusHistory.changedBy', 'firstName lastName');
+            .populate('statusHistory.changedBy', 'firstName lastName')
+            .lean();
 
         if (!complaint) {
             return res.status(404).json({
@@ -102,7 +109,7 @@ export const getComplaintById = async (req, res) => {
             data: complaint
         });
     } catch (error) {
-        console.error('Error fetching complaint:', error);
+        logger.error('Error fetching complaint', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error fetching complaint'
@@ -167,7 +174,7 @@ export const updateComplaintStatus = async (req, res) => {
             data: complaint
         });
     } catch (error) {
-        console.error('Error updating complaint status:', error);
+        logger.error('Error updating complaint status', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error updating complaint status'
@@ -228,7 +235,7 @@ export const assignComplaint = async (req, res) => {
             data: complaint
         });
     } catch (error) {
-        console.error('Error assigning complaint:', error);
+        logger.error('Error assigning complaint', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error assigning complaint'
@@ -277,7 +284,7 @@ export const addInternalNote = async (req, res) => {
             data: complaint
         });
     } catch (error) {
-        console.error('Error adding internal note:', error);
+        logger.error('Error adding internal note', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error adding internal note'
@@ -325,7 +332,7 @@ export const updateComplaintPriority = async (req, res) => {
             data: complaint
         });
     } catch (error) {
-        console.error('Error updating complaint priority:', error);
+        logger.error('Error updating complaint priority', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error updating complaint priority'

@@ -61,7 +61,7 @@ function renderProfileContent(app, profile) {
                     <div class="profile-picture-section">
                         <div class="profile-picture-container">
                             ${profile.profilePicture?.url ?
-            `<img src="${safeUrl(profilePictureUrl)}" alt="Profile Picture" class="profile-picture" id="profilePictureImg">` :
+            `<img src="${safeUrl(profilePictureUrl)}" alt="Profile Picture" class="profile-picture" id="profilePictureImg" decoding="async">` :
             `<div class="profile-picture-placeholder" id="profilePicturePlaceholder">
                                     <span class="placeholder-initials">${getInitials(profile)}</span>
                                 </div>`
@@ -710,7 +710,7 @@ async function handleProfilePictureUpload(e) {
         const img = document.getElementById('profilePictureImg');
 
         if (placeholder) {
-            placeholder.outerHTML = `<img src="${safeUrl(response.data.url)}" alt="Profile Picture" class="profile-picture" id="profilePictureImg">`;
+            placeholder.outerHTML = `<img src="${safeUrl(response.data.url)}" alt="Profile Picture" class="profile-picture" id="profilePictureImg" decoding="async">`;
         } else if (img) {
             img.src = safeUrl(response.data.url);
         }

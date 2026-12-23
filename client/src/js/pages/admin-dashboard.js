@@ -3,6 +3,7 @@
  */
 
 import { adminService } from '../api/admin.service.js';
+import { escapeHtml } from '../utils/html.js';
 
 export async function renderAdminDashboard(_params, lifecycle) {
     const app = document.getElementById('app');
@@ -37,12 +38,6 @@ export async function renderAdminDashboard(_params, lifecycle) {
                     </a>
                     ` : ''}
                     
-                    ${hasPermission('viewUsers') ? `
-                    <a href="/admin/users" class="nav-item">
-                        <i class="icon">👥</i> Users
-                    </a>
-                    ` : ''}
-                    
                     ${hasPermission('manageAdmins') ? `
                     <a href="/admin/pending" class="nav-item">
                         <i class="icon">⏳</i> Pending Admins
@@ -62,8 +57,8 @@ export async function renderAdminDashboard(_params, lifecycle) {
 
                 <div class="sidebar-footer">
                     <div class="user-info">
-                        <div class="user-name">${admin.firstName} ${admin.lastName}</div>
-                        <div class="user-role">${admin.role.replace('_', ' ').toUpperCase()}</div>
+                        <div class="user-name">${escapeHtml(admin.firstName)} ${escapeHtml(admin.lastName)}</div>
+                        <div class="user-role">${escapeHtml(String(admin.role || '').replace('_', ' ').toUpperCase())}</div>
                     </div>
                     <button id="logoutBtn" class="btn btn-outline btn-sm">Logout</button>
                 </div>
@@ -80,9 +75,9 @@ export async function renderAdminDashboard(_params, lifecycle) {
                     <!-- Welcome Card -->
                     <div class="glass-card welcome-card-admin">
                         <div class="welcome-icon">👋</div>
-                        <h2>Welcome back, ${admin.firstName}!</h2>
-                        <p class="role-badge ${admin.role === 'super_admin' ? 'super-admin-badge' : 'admin-badge-role'}">${admin.role.replace('_', ' ')}</p>
-                        <p class="admin-id">Admin ID: ${admin.adminId}</p>
+                        <h2>Welcome back, ${escapeHtml(admin.firstName)}!</h2>
+                        <p class="role-badge ${admin.role === 'super_admin' ? 'super-admin-badge' : 'admin-badge-role'}">${escapeHtml(String(admin.role || '').replace('_', ' '))}</p>
+                        <p class="admin-id">Admin ID: ${escapeHtml(admin.adminId)}</p>
                     </div>
 
                     <!-- Stats Cards -->
@@ -150,22 +145,22 @@ export async function renderAdminDashboard(_params, lifecycle) {
                 statsGrid.innerHTML = `
                     <div class="stat-card glass-card stat-animate">
                         <div class="stat-icon">📊</div>
-                        <div class="stat-value">${stats.totalComplaints}</div>
+                        <div class="stat-value">${escapeHtml(stats.totalComplaints)}</div>
                         <div class="stat-label">Total Complaints</div>
                     </div>
                     <div class="stat-card glass-card pending stat-animate" style="animation-delay: 0.1s">
                         <div class="stat-icon">⏳</div>
-                        <div class="stat-value">${stats.pendingComplaints}</div>
+                        <div class="stat-value">${escapeHtml(stats.pendingComplaints)}</div>
                         <div class="stat-label">Pending</div>
                     </div>
                     <div class="stat-card glass-card resolved stat-animate" style="animation-delay: 0.2s">
                         <div class="stat-icon">✅</div>
-                        <div class="stat-value">${stats.resolvedComplaints}</div>
+                        <div class="stat-value">${escapeHtml(stats.resolvedComplaints)}</div>
                         <div class="stat-label">Resolved</div>
                     </div>
                     <div class="stat-card glass-card stat-animate" style="animation-delay: 0.3s">
                         <div class="stat-icon">👥</div>
-                        <div class="stat-value">${stats.activeUsers}</div>
+                        <div class="stat-value">${escapeHtml(stats.activeUsers)}</div>
                         <div class="stat-label">Active Users</div>
                     </div>
                 `;
@@ -197,8 +192,6 @@ export async function renderAdminDashboard(_params, lifecycle) {
 
         // Listen for new complaints and refresh stats
         const unsubscribeNewComplaint = socketService.onNewComplaint((data) => {
-            console.log('New complaint received, updating dashboard...', data);
-
             // Show toast notification
             const toast = document.createElement('div');
             toast.className = 'dashboard-toast';

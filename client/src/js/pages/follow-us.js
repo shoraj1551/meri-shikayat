@@ -4,6 +4,7 @@
  */
 
 import { getSocialFeeds, formatTimestamp, formatNumber } from '../services/social-media.service.js';
+import { escapeHtml, safeUrl } from '../utils/html.js';
 
 export function renderFollowUsPage() {
     const app = document.getElementById('app');
@@ -100,7 +101,7 @@ function renderSocialFeeds(feeds, lang) {
                         <div class="posts-grid">
                             ${feeds.facebook.map(post => `
                                 <div class="post-card facebook-card">
-                                    ${post.image ? `<img src="${post.image}" alt="Post image" class="post-image">` : ''}
+                                    ${post.image ? `<img src="${safeUrl(post.image)}" alt="Post image" class="post-image" loading="lazy" decoding="async">` : ''}
                                     <div class="post-content">
                                         <p class="post-text">${post.text}</p>
                                         <div class="post-meta">
@@ -135,7 +136,7 @@ function renderSocialFeeds(feeds, lang) {
                         <div class="posts-grid instagram-grid">
                             ${feeds.instagram.map(post => `
                                 <div class="post-card instagram-card">
-                                    <img src="${post.image}" alt="Instagram post" class="post-image">
+                                    <img src="${safeUrl(post.image)}" alt="Instagram post" class="post-image" loading="lazy" decoding="async">
                                     <div class="post-overlay">
                                         <div class="post-engagement">
                                             <span>❤️ ${formatNumber(post.likes)}</span>
@@ -238,7 +239,7 @@ function renderSocialFeeds(feeds, lang) {
                             ${feeds.youtube.map(post => `
                                 <div class="post-card youtube-card">
                                     <div class="video-thumbnail">
-                                        <img src="${post.thumbnail}" alt="${post.title}">
+                                        <img src="${safeUrl(post.thumbnail)}" alt="${escapeHtml(post.title)}" loading="lazy" decoding="async">
                                         <div class="video-duration">${post.duration}</div>
                                     </div>
                                     <div class="post-content">

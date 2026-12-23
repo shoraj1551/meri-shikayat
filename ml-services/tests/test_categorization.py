@@ -26,7 +26,7 @@ class CategorizationArtifactTests(unittest.TestCase):
         categorizer = ComplaintCategorizer(MODEL_PATH, TAXONOMY_PATH)
         self.assertEqual(set(categorizer.pipeline.classes_), set(categorizer.categories))
         self.assertEqual(len(categorizer.categories), 9)
-        self.assertEqual(categorizer.metadata["training_examples"], 54)
+        self.assertGreaterEqual(categorizer.metadata["training_examples"], 162)
 
     def test_probability_labels_use_the_trained_class_order(self):
         categorizer = ComplaintCategorizer(MODEL_PATH, TAXONOMY_PATH)

@@ -6,6 +6,9 @@
 import User from '../models/User.js';
 import Connection from '../models/Connection.js';
 import Message from '../models/Message.js';
+import logger from '../utils/logger.js';
+
+const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // --- User Search & Discovery ---
 
@@ -16,38 +19,43 @@ export const searchUsers = async (req, res) => {
             return res.status(400).json({ success: false, message: 'Search query must be at least 2 characters' });
         }
 
-        // Case-insensitive search by name
+        const safePattern = escapeRegex(q.trim().slice(0, 64));
         const users = await User.find({
             $or: [
-                { firstName: { $regex: q, $options: 'i' } },
-                { lastName: { $regex: q, $options: 'i' } }
+                { firstName: { $regex: safePattern, $options: 'i' } },
+                { lastName: { $regex: safePattern, $options: 'i' } }
             ],
-            _id: { $ne: req.user._id } // Exclude self
-        }).select('firstName lastName email role location createdAt');
+            _id: { $ne: req.user._id }
+        })
+            .select('firstName lastName email role location createdAt')
+            .limit(25)
+            .lean();
 
         res.json({ success: true, count: users.length, data: users });
     } catch (error) {
+        logger.error('Error searching users', { error: error.message, stack: error.stack });
         res.status(500).json({ success: false, message: error.message });
     }
 };
 
 export const getRecommendedUsers = async (req, res) => {
     try {
-        // Simple recommendation: Users in same city
-        const currentUser = await User.findById(req.user._id);
-        const city = currentUser.location?.city;
+        const currentUser = await User.findById(req.user._id).select('location.city').lean();
+        const city = currentUser?.location?.city;
 
-        let query = { _id: { $ne: req.user._id } };
+        const query = { _id: { $ne: req.user._id } };
         if (city) {
-            query['location.city'] = { $regex: city, $options: 'i' };
+            query['location.city'] = { $regex: escapeRegex(city), $options: 'i' };
         }
 
         const users = await User.find(query)
             .limit(5)
-            .select('firstName lastName location');
+            .select('firstName lastName location')
+            .lean();
 
         res.json({ success: true, data: users });
     } catch (error) {
+        logger.error('Error fetching recommended users', { error: error.message, stack: error.stack });
         res.status(500).json({ success: false, message: error.message });
     }
 };
@@ -56,7 +64,7 @@ export const getRecommendedUsers = async (req, res) => {
 
 export const sendConnectionRequest = async (req, res) => {
     try {
-        const { recipientId, type } = req.body; // type: 'friend' or 'follow'
+        const { recipientId, type } = req.body;
 
         if (recipientId === req.user._id.toString()) {
             return res.status(400).json({ success: false, message: 'Cannot connect with yourself' });
@@ -65,7 +73,7 @@ export const sendConnectionRequest = async (req, res) => {
         const existing = await Connection.findOne({
             requester: req.user._id,
             recipient: recipientId
-        });
+        }).select('_id').lean();
 
         if (existing) {
             return res.status(400).json({ success: false, message: 'Connection already exists' });
@@ -82,13 +90,14 @@ export const sendConnectionRequest = async (req, res) => {
 
         res.status(201).json({ success: true, data: connection });
     } catch (error) {
+        logger.error('Error sending connection request', { error: error.message, stack: error.stack });
         res.status(500).json({ success: false, message: error.message });
     }
 };
 
 export const respondToRequest = async (req, res) => {
     try {
-        const { connectionId, action } = req.body; // action: 'accept' or 'reject'
+        const { connectionId, action } = req.body;
 
         const connection = await Connection.findOne({
             _id: connectionId,
@@ -100,32 +109,31 @@ export const respondToRequest = async (req, res) => {
             return res.status(404).json({ success: false, message: 'Connection request not found' });
         }
 
-        if (action === 'accept') {
-            connection.status = 'accepted';
-        } else {
-            connection.status = 'rejected';
-        }
-
+        connection.status = action === 'accept' ? 'accepted' : 'rejected';
         await connection.save();
 
         res.json({ success: true, data: connection });
     } catch (error) {
+        logger.error('Error responding to connection request', { error: error.message, stack: error.stack });
         res.status(500).json({ success: false, message: error.message });
     }
 };
 
 export const getMyNetwork = async (req, res) => {
     try {
-        // Get friends (accepted) and following
         const connections = await Connection.find({
             $or: [
                 { requester: req.user._id },
                 { recipient: req.user._id, status: 'accepted' }
             ]
-        }).populate('requester recipient', 'firstName lastName location');
+        })
+            .populate('requester recipient', 'firstName lastName location')
+            .limit(100)
+            .lean();
 
         res.json({ success: true, data: connections });
     } catch (error) {
+        logger.error('Error fetching network', { error: error.message, stack: error.stack });
         res.status(500).json({ success: false, message: error.message });
     }
 };
@@ -148,6 +156,7 @@ export const sendMessage = async (req, res) => {
 
         res.status(201).json({ success: true, data: message });
     } catch (error) {
+        logger.error('Error sending message', { error: error.message, stack: error.stack });
         res.status(500).json({ success: false, message: 'Failed to send message' });
     }
 };
@@ -162,44 +171,52 @@ export const getConversation = async (req, res) => {
                 { sender: userId, recipient: req.user._id }
             ]
         })
-            .sort({ createdAt: 1 }) // Chronological order
-            .populate('sender', 'firstName lastName');
+            .sort({ createdAt: 1 })
+            .limit(200)
+            .populate('sender', 'firstName lastName')
+            .lean();
 
         res.json({ success: true, data: messages });
     } catch (error) {
+        logger.error('Error fetching conversation', { error: error.message, stack: error.stack });
         res.status(500).json({ success: false, message: error.message });
     }
 };
 
 export const getInbox = async (req, res) => {
     try {
-        // Get list of users heavily chatted with (distinct)
-        // Note: MongoDB aggregation is best here, simplifying for MVP
-        const messages = await Message.find({
-            $or: [{ sender: req.user._id }, { recipient: req.user._id }]
-        }).sort({ createdAt: -1 });
-
-        const uniqueContacts = new Set();
-        const inbox = [];
-
-        for (const msg of messages) {
-            const otherId = msg.sender.toString() === req.user._id.toString()
-                ? msg.recipient.toString()
-                : msg.sender.toString();
-
-            if (!uniqueContacts.has(otherId)) {
-                uniqueContacts.add(otherId);
-                // In a real app, populate user details here efficiently
-                inbox.push({
-                    userId: otherId,
-                    lastMessage: msg.content,
-                    timestamp: msg.createdAt
-                });
+        const userId = req.user._id;
+        const inbox = await Message.aggregate([
+            {
+                $match: {
+                    $or: [{ sender: userId }, { recipient: userId }]
+                }
+            },
+            { $sort: { createdAt: -1 } },
+            {
+                $group: {
+                    _id: {
+                        $cond: [{ $eq: ['$sender', userId] }, '$recipient', '$sender']
+                    },
+                    lastMessage: { $first: '$content' },
+                    timestamp: { $first: '$createdAt' }
+                }
+            },
+            { $sort: { timestamp: -1 } },
+            { $limit: 50 },
+            {
+                $project: {
+                    _id: 0,
+                    userId: { $toString: '$_id' },
+                    lastMessage: 1,
+                    timestamp: 1
+                }
             }
-        }
+        ]);
 
         res.json({ success: true, data: inbox });
     } catch (error) {
+        logger.error('Error fetching inbox', { error: error.message, stack: error.stack });
         res.status(500).json({ success: false, message: error.message });
     }
 };

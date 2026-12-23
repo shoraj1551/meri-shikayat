@@ -29,19 +29,19 @@ export const getImpactStats = async (req, res) => {
 
 export const getStoriesFeed = async (req, res) => {
     try {
-        const { limit = 10, page = 1 } = req.query;
+        const limit = Math.min(50, Math.max(1, parseInt(req.query.limit, 10) || 10));
+        const page = Math.max(1, parseInt(req.query.page, 10) || 1);
         const skip = (page - 1) * limit;
 
-        // Custom Algorithm for "Hot" stories could be implemented here
-        // For now, simple chronological Order of public stories
         const stories = await Complaint.find({ isStory: true, status: 'resolved' })
             .sort({ createdAt: -1 })
-            .skip(parseInt(skip))
-            .limit(parseInt(limit))
+            .skip(skip)
+            .limit(limit)
             .populate('user', 'firstName lastName')
             .populate('category', 'name')
             .populate('media', 'url type filename originalName thumbnailUrl')
-            .populate('comments.user', 'firstName lastName');
+            .populate('comments.user', 'firstName lastName')
+            .lean();
 
         res.json({ success: true, count: stories.length, data: stories });
     } catch (error) {
@@ -104,6 +104,7 @@ export const trackShare = async (req, res) => {
             { $inc: { shares: 1 } },
             { new: true }
         );
+        if (!complaint) return res.status(404).json({ success: false, message: 'Complaint not found' });
         res.json({ success: true, shares: complaint.shares });
     } catch (error) {
         res.status(500).json({ success: false, message: error.message });

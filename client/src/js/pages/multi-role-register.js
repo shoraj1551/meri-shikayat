@@ -8,6 +8,7 @@ import { authService } from '../api/auth.service.js';
 import FormValidator from '../utils/form-validator.js';
 import { Loading } from '../components/loading.js';
 import { apiUrl } from '../config/api.js';
+import { escapeHtml } from '../utils/html.js';
 
 export function renderMultiRoleRegisterPage() {
     const app = document.getElementById('app');
@@ -1218,7 +1219,7 @@ export function renderMultiRoleRegisterPage() {
                             <div class="pending-icon">${info.icon}</div>
                             <h2 class="pending-title">Registration Submitted!</h2>
                             <p class="pending-message">
-                                Thank you, <strong>${userName}</strong>! Your ${info.title} registration has been submitted.
+                                Thank you, <strong>${escapeHtml(userName)}</strong>! Your ${escapeHtml(info.title)} registration has been submitted.
                             </p>
 
                             <div class="pending-steps">
@@ -1231,7 +1232,7 @@ export function renderMultiRoleRegisterPage() {
                             </div>
 
                             <div class="pending-timeline">
-                                <strong>⏱️ Estimated Review Time:</strong> ${info.timeline}
+                                <strong>⏱️ Estimated Review Time:</strong> ${escapeHtml(info.timeline)}
                             </div>
 
                             <div class="pending-actions">
@@ -1253,7 +1254,7 @@ export function renderMultiRoleRegisterPage() {
                         <div class="success-message">
                             <div class="success-icon">✓</div>
                             <h3>Super Admin Account Created!</h3>
-                            <p>Welcome, <strong>${userName}</strong>! Your account is now active.</p>
+                            <p>Welcome, <strong>${escapeHtml(userName)}</strong>! Your account is now active.</p>
                             <div class="loading-state">
                                 <span class="spinner"></span>
                                 <span>Redirecting to admin dashboard...</span>

@@ -3,6 +3,7 @@
  */
 
 import { adminService } from '../api/admin.service.js';
+import { escapeHtml } from '../utils/html.js';
 
 export function renderAdminPermissionsPage() {
     const app = document.getElementById('app');
@@ -40,7 +41,7 @@ export function renderAdminPermissionsPage() {
                             ${Object.entries(admin.permissions || {}).map(([key, value]) => `
                                 <div class="permission-item ${value ? 'active' : 'inactive'}">
                                     <span class="status-indicator"></span>
-                                    ${key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}
+                                    ${escapeHtml(key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase()))}
                                 </div>
                             `).join('')}
                         </div>

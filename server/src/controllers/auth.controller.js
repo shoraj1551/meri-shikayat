@@ -5,6 +5,7 @@
 import User from '../models/User.js';
 import jwt from 'jsonwebtoken';
 import { logAuth } from '../services/audit.service.js';
+import logger from '../utils/logger.js';
 
 // Generate JWT token
 const generateToken = (user) => {
@@ -256,7 +257,7 @@ export const login = async (req, res) => {
 
         res.status(200).json(response);
     } catch (error) {
-        console.error('Login error:', error);
+        logger.error('Login error', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error during login'
@@ -420,7 +421,7 @@ export const refreshAccessToken = async (req, res) => {
             refreshToken: newRefreshToken
         });
     } catch (error) {
-        console.error('Refresh token error:', error);
+        logger.error('Refresh token error', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error during token refresh'

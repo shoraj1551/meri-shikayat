@@ -5,6 +5,9 @@
 
 import { fetchDepartmentByCode } from '../services/authorities.service.js';
 import { Loading } from '../components/loading.js';
+import { escapeHtml } from '../utils/html.js';
+
+const safeColor = (color) => /^#[0-9a-fA-F]{3,8}$/.test(String(color || '').trim()) ? String(color).trim() : '#667eea';
 
 export async function renderAuthorityDetailPage(params) {
     const app = document.getElementById('app');
@@ -25,14 +28,14 @@ export async function renderAuthorityDetailPage(params) {
         // Render page with real data
         app.innerHTML = `
             <div class="legal-page authority-detail-page">
-                <header class="legal-header" style="background: linear-gradient(135deg, ${authority.color} 0%, ${adjustColor(authority.color, -20)} 100%)">
+                <header class="legal-header" style="background: linear-gradient(135deg, ${safeColor(authority.color)} 0%, ${adjustColor(safeColor(authority.color), -20)} 100%)">
                     <div class="container">
                         <a href="/authorities" class="back-link">← Back to Authorities</a>
                         <div class="authority-header-content">
-                            <div class="authority-icon-large">${authority.icon}</div>
+                            <div class="authority-icon-large">${escapeHtml(authority.icon)}</div>
                             <div>
-                                <h1 class="page-title">${authority.name}</h1>
-                                <p class="page-subtitle" lang="hi">${authority.nameHindi}</p>
+                                <h1 class="page-title">${escapeHtml(authority.name)}</h1>
+                                <p class="page-subtitle" lang="hi">${escapeHtml(authority.nameHindi)}</p>
                             </div>
                         </div>
                     </div>
@@ -88,17 +91,17 @@ function renderStatistics(stats) {
                 </div>
                 <div class="dept-stat-card response-time">
                     <div class="dept-stat-icon">⏱️</div>
-                    <div class="dept-stat-number">${stats.avgResponseTime}</div>
+                    <div class="dept-stat-number">${escapeHtml(stats.avgResponseTime)}</div>
                     <div class="dept-stat-label">Avg Response Time</div>
                 </div>
                 <div class="dept-stat-card resolution-time">
                     <div class="dept-stat-icon">🕐</div>
-                    <div class="dept-stat-number">${stats.avgResolutionTime}</div>
+                    <div class="dept-stat-number">${escapeHtml(stats.avgResolutionTime)}</div>
                     <div class="dept-stat-label">Avg Resolution Time</div>
                 </div>
                 <div class="dept-stat-card rating">
                     <div class="dept-stat-icon">⭐</div>
-                    <div class="dept-stat-number">${stats.avgRating}</div>
+                    <div class="dept-stat-number">${escapeHtml(stats.avgRating)}</div>
                     <div class="dept-stat-label">Average Rating</div>
                 </div>
             </div>
@@ -118,16 +121,16 @@ function renderOffices(offices) {
             <div class="offices-grid">
                 ${offices.map(office => `
                     <div class="office-card">
-                        <h4>${office.name}</h4>
-                        ${office.nameHindi ? `<p class="hindi-name" lang="hi">${office.nameHindi}</p>` : ''}
+                        <h4>${escapeHtml(office.name)}</h4>
+                        ${office.nameHindi ? `<p class="hindi-name" lang="hi">${escapeHtml(office.nameHindi)}</p>` : ''}
                         
                         <div class="office-details">
                             <div class="office-detail-item">
                                 <span class="detail-icon">📍</span>
                                 <div>
                                     <strong>Address</strong>
-                                    <p>${office.address}</p>
-                                    ${office.city ? `<p>${office.city}, ${office.state} - ${office.pincode}</p>` : ''}
+                                    <p>${escapeHtml(office.address)}</p>
+                                    ${office.city ? `<p>${escapeHtml(office.city)}, ${escapeHtml(office.state)} - ${escapeHtml(office.pincode)}</p>` : ''}
                                 </div>
                             </div>
                             
@@ -137,7 +140,7 @@ function renderOffices(offices) {
                                     <div>
                                         <strong>Phone Numbers</strong>
                                         ${office.phones.map(phone => `
-                                            <p><a href="tel:${phone}">${phone}</a></p>
+                                            <p><a href="tel:${escapeHtml(phone)}">${escapeHtml(phone)}</a></p>
                                         `).join('')}
                                     </div>
                                 </div>
@@ -149,7 +152,7 @@ function renderOffices(offices) {
                                     <div>
                                         <strong>Email Addresses</strong>
                                         ${office.emails.map(email => `
-                                            <p><a href="mailto:${email}">${email}</a></p>
+                                            <p><a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></p>
                                         `).join('')}
                                     </div>
                                 </div>
@@ -159,7 +162,7 @@ function renderOffices(offices) {
                                 <span class="detail-icon">🕐</span>
                                 <div>
                                     <strong>Office Hours</strong>
-                                    <p>${office.officeHours}</p>
+                                    <p>${escapeHtml(office.officeHours)}</p>
                                     ${office.is24x7 ? '<span class="badge-24x7">24/7 Available</span>' : ''}
                                 </div>
                             </div>
@@ -184,18 +187,18 @@ function renderPersonnel(personnel) {
                 ${personnel.map(person => `
                     <div class="personnel-card">
                         <div class="personnel-avatar">👤</div>
-                        <h4>${person.designation}</h4>
-                        ${person.designationHindi ? `<p class="designation-hindi" lang="hi">${person.designationHindi}</p>` : ''}
-                        <p class="personnel-name">${person.name}</p>
+                        <h4>${escapeHtml(person.designation)}</h4>
+                        ${person.designationHindi ? `<p class="designation-hindi" lang="hi">${escapeHtml(person.designationHindi)}</p>` : ''}
+                        <p class="personnel-name">${escapeHtml(person.name)}</p>
                         <div class="personnel-contact">
                             ${person.email ? `
-                                <a href="mailto:${person.email}" class="personnel-email">
-                                    📧 ${person.email}
+                                <a href="mailto:${escapeHtml(person.email)}" class="personnel-email">
+                                    📧 ${escapeHtml(person.email)}
                                 </a>
                             ` : ''}
                             ${person.phone ? `
-                                <a href="tel:${person.phone}" class="personnel-phone">
-                                    📞 ${person.phone}
+                                <a href="tel:${escapeHtml(person.phone)}" class="personnel-phone">
+                                    📞 ${escapeHtml(person.phone)}
                                 </a>
                             ` : ''}
                         </div>
@@ -209,12 +212,12 @@ function renderPersonnel(personnel) {
 // Render CTA section
 function renderCTA(authority) {
     return `
-        <section class="support-cta" style="background: linear-gradient(135deg, ${authority.color}15 0%, ${authority.color}05 100%)">
+        <section class="support-cta" style="background: linear-gradient(135deg, ${safeColor(authority.color)}15 0%, ${safeColor(authority.color)}05 100%)">
             <h2>Need to File a Complaint?</h2>
-            <p>Report issues related to ${authority.name}</p>
+            <p>Report issues related to ${escapeHtml(authority.name)}</p>
             <div class="support-buttons">
-                <a href="/submit-complaint?dept=${authority.code}" class="btn btn-primary" style="background: ${authority.color}">
-                    File Complaint with ${authority.name}
+                <a href="/submit-complaint?dept=${escapeHtml(encodeURIComponent(authority.code))}" class="btn btn-primary" style="background: ${safeColor(authority.color)}">
+                    File Complaint with ${escapeHtml(authority.name)}
                 </a>
                 <a href="/authorities" class="btn btn-outline-primary">View All Departments</a>
             </div>

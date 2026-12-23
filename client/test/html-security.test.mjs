@@ -32,12 +32,16 @@ test('URL policy rejects executable schemes and permits HTTP, HTTPS and relative
 test('stored-data pages import the shared contextual encoders', async () => {
     const pages = [
         'messages.js', 'stories-feed.js', 'community-hub.js', 'admin-complaints.js',
-        'admin-permission-requests.js', 'admin-pending.js', 'profile.js'
+        'admin-permission-requests.js', 'admin-pending.js', 'profile.js',
+        'admin-dashboard.js', 'admin-permissions.js', 'verify-account.js',
+        'multi-role-register.js', 'authorities.js', 'authority-detail.js',
+        'forgot-password.js', 'forgot-password-verify.js', 'forgot-password-reset.js'
     ];
     for (const page of pages) {
         const path = fileURLToPath(new URL(`../src/js/pages/${page}`, import.meta.url));
         const source = await readFile(path, 'utf8');
         assert.match(source, /utils\/html\.js/, `${page} must use the shared encoding policy`);
+        assert.doesNotMatch(source, /\bconsole\.log\(/, `${page} must not leave debug console.log calls`);
     }
 });
 

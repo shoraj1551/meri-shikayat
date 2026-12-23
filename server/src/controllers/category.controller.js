@@ -4,6 +4,7 @@
  */
 
 import Category from '../models/Category.js';
+import logger from '../utils/logger.js';
 
 /**
  * @desc    Get all active categories
@@ -33,7 +34,7 @@ export const getCategories = async (req, res) => {
             data: categories
         });
     } catch (error) {
-        console.error('Get Categories Error:', error);
+        logger.error('Get Categories Error', { error: error.message, stack: error.stack });
         res.status(500).json({
             success: false,
             message: 'Server error while fetching categories',
@@ -65,7 +66,7 @@ export const getCategoryById = async (req, res) => {
             data: category
         });
     } catch (error) {
-        console.error('Get Category By ID Error:', error);
+        logger.error('Get Category By ID Error', { error: error.message, stack: error.stack });
 
         // Handle invalid ObjectId
         if (error.name === 'CastError') {
