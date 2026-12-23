@@ -42,4 +42,10 @@ test('Vercel serves only the SPA while the persistent Render service owns API an
     assert.equal(api.type, 'web');
     assert.equal(api.healthCheckPath, '/api/v1/health/ready');
     assert.match(api.envVars.find(entry => entry.key === 'CORS_ORIGIN').value, /meri-shikayat-prod\.vercel\.app/);
+    assert.ok(api.disk?.mountPath);
+    assert.equal(api.envVars.find(entry => entry.key === 'UPLOAD_PATH').value, api.disk.mountPath);
+    for (const requiredKey of ['MONGODB_URI', 'JWT_SECRET', 'EMAIL_USER', 'EMAIL_PASSWORD', 'VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_MAILTO']) {
+        assert.ok(api.envVars.find(entry => entry.key === requiredKey), `render.yaml must declare ${requiredKey}`);
+    }
+    assert.ok(api.envVars.find(entry => entry.key === 'REDIS_URL'));
 });

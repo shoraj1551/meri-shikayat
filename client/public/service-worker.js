@@ -100,8 +100,8 @@ self.addEventListener('push', (event) => {
     const title = typeof data.title === 'string' ? data.title.slice(0, 200) : 'Meri Shikayat';
     const options = {
         body: typeof data.body === 'string' ? data.body.slice(0, 1000) : 'You have a new notification',
-        icon: '/favicon.ico',
-        badge: '/favicon.ico',
+        icon: '/icons/icon-192.png',
+        badge: '/icons/icon-96.png',
         data: { url: typeof data.url === 'string' ? data.url : '/' }
     };
     event.waitUntil(self.registration.showNotification(title, options));

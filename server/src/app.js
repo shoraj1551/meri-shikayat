@@ -27,7 +27,7 @@ export async function createApp({
     isDraining = () => false,
     routes,
     corsOptions = createCorsOptions(),
-    uploadsPath = resolve('uploads')
+    uploadsPath = resolve(process.env.UPLOAD_PATH || 'uploads')
 } = {}) {
     database ??= (await import('./runtime/dependencies.js')).databaseAdapter;
     redis ??= (await import('./runtime/dependencies.js')).redisAdapter;

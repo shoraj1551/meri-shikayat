@@ -64,26 +64,12 @@
             "purpose": "any maskable"
         }
     ],
-    "screenshots": [
-        {
-            "src": "/screenshots/home.png",
-            "sizes": "1280x720",
-            "type": "image/png",
-            "label": "Home screen showing complaint statistics"
-        },
-        {
-            "src": "/screenshots/dashboard.png",
-            "sizes": "1280x720",
-            "type": "image/png",
-            "label": "User dashboard with complaint tracking"
-        }
-    ],
     "shortcuts": [
         {
-            "name": "File Complaint",
+            "name": "Submit Complaint",
             "short_name": "New Complaint",
-            "description": "Quickly file a new complaint",
-            "url": "/file-complaint",
+            "description": "Quickly submit a new complaint",
+            "url": "/submit-complaint",
             "icons": [
                 {
                     "src": "/icons/shortcut-complaint.png",
@@ -93,9 +79,9 @@
         },
         {
             "name": "My Complaints",
-            "short_name": "My Complaints",
-            "description": "View your complaints",
-            "url": "/my-complaints",
+            "short_name": "Dashboard",
+            "description": "Track your complaints on the dashboard",
+            "url": "/dashboard",
             "icons": [
                 {
                     "src": "/icons/shortcut-list.png",
@@ -117,7 +103,7 @@
         }
     ],
     "share_target": {
-        "action": "/file-complaint",
+        "action": "/submit-complaint",
         "method": "GET",
         "enctype": "application/x-www-form-urlencoded",
         "params": {

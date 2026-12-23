@@ -7,6 +7,7 @@ import User from '../models/User.js';
 import { generateOTP, hashOTP, verifyOTP, getOTPExpiry, isOTPExpired, isMaxAttemptsExceeded } from '../services/otp.service.js';
 import { generateResetToken, verifyResetToken } from '../services/token.service.js';
 import { sendPasswordResetOTP, sendPasswordResetConfirmation } from '../services/email.service.js';
+import { sendOTPSMS } from '../services/sms.service.js';
 import logger from '../utils/logger.js';
 import { logAuth } from '../services/audit.service.js';
 
@@ -54,24 +55,19 @@ export async function requestPasswordReset(req, res) {
             return res.status(200).json(genericResponse);
         }
 
-        // Check rate limiting (max 3 requests per hour)
-        const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
-        if (user.lastPasswordResetRequest && user.lastPasswordResetRequest > oneHourAgo) {
-            const timeSinceLastRequest = Date.now() - user.lastPasswordResetRequest.getTime();
-            const requestsInLastHour = timeSinceLastRequest < 60 * 60 * 1000 ? 1 : 0;
+        // Enforce per-account cooldown between OTP requests (IP rate limiting is enforced on the route)
+        const cooldownMs = 60 * 1000;
+        if (user.lastPasswordResetRequest && (Date.now() - user.lastPasswordResetRequest.getTime()) < cooldownMs) {
+            logger.security('Password reset cooldown active', {
+                userId: user._id,
+                email: user.email,
+                ip: req.ip
+            });
 
-            if (requestsInLastHour >= 3) {
-                logger.security('Password reset rate limit exceeded', {
-                    userId: user._id,
-                    email: user.email,
-                    ip: req.ip
-                });
-
-                return res.status(429).json({
-                    success: false,
-                    message: 'Too many password reset requests. Please try again later.'
-                });
-            }
+            return res.status(429).json({
+                success: false,
+                message: 'Please wait a moment before requesting another OTP.'
+            });
         }
 
         // Generate OTP
@@ -97,9 +93,11 @@ export async function requestPasswordReset(req, res) {
         if (user.email) {
             await sendPasswordResetOTP(user.email, otp, user.firstName);
             logger.info(`Password Reset OTP sent to ${user.email}`);
+        } else if (user.phone) {
+            await sendOTPSMS(user.phone, otp);
+            logger.info('Password Reset OTP dispatched via SMS', { userId: user._id });
         } else {
-            // TODO: Implement SMS sending when Twilio is configured
-            logger.warn('SMS not configured for password reset', { userId: user._id });
+            logger.warn('No contact method available for password reset OTP', { userId: user._id });
         }
 
         res.status(200).json(genericResponse);

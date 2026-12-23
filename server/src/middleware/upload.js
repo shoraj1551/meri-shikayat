@@ -4,7 +4,7 @@ import fs from 'fs';
 import crypto from 'crypto';
 
 // Ensure upload directory exists
-const uploadDir = 'uploads/';
+const uploadDir = path.resolve(process.env.UPLOAD_PATH || 'uploads');
 if (!fs.existsSync(uploadDir)) {
     fs.mkdirSync(uploadDir, { recursive: true });
 }

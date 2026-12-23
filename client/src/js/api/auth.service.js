@@ -49,6 +49,30 @@ export const authService = {
     },
 
     /**
+     * Request password reset OTP
+     */
+    async requestPasswordReset(identifier) {
+        const response = await apiClient.post('/auth/forgot-password', { identifier });
+        return response.data;
+    },
+
+    /**
+     * Verify password reset OTP and obtain a short-lived reset token
+     */
+    async verifyResetOtp(identifier, otp) {
+        const response = await apiClient.post('/auth/verify-reset-otp', { identifier, otp });
+        return response.data;
+    },
+
+    /**
+     * Reset password using the verified reset token
+     */
+    async resetPassword(resetToken, newPassword) {
+        const response = await apiClient.post('/auth/reset-password', { resetToken, newPassword });
+        return response.data;
+    },
+
+    /**
      * Check if user is authenticated
      */
     isAuthenticated() {

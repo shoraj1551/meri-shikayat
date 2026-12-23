@@ -6,6 +6,10 @@ services:
     dockerContext: .
     dockerfilePath: ./server/Dockerfile
     healthCheckPath: /api/v1/health/ready
+    disk:
+      name: uploads
+      mountPath: /var/data/uploads
+      sizeGB: 1
     envVars:
       - key: NODE_ENV
         value: production
@@ -19,10 +23,25 @@ services:
         sync: false
       - key: EMAIL_SERVICE
         value: gmail
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_MAILTO
+        sync: false
+      - key: UPLOAD_PATH
+        value: /var/data/uploads
+      - key: REDIS_URL
+        sync: false
+      - key: REDIS_REQUIRED
+        value: "false"
+      - key: FAST2SMS_API_KEY
+        sync: false
       - key: CORS_ORIGIN
         value: https://meri-shikayat-prod.vercel.app,https://meri-shikayat-dev.vercel.app,https://meri-shikayat-uat.vercel.app
+      # Free-tier ML service sleeps when idle; keep disabled for pilot or upgrade ML plan.
       - key: ML_SERVICE_ENABLED
-        value: "true"
+        value: "false"
       - key: ML_SERVICE_URL
         sync: false
   - type: web

@@ -1,40 +1,45 @@
+import { authService } from '../api/auth.service.js';
+import { escapeHtml } from '../utils/html.js';
 import {
     initPasswordToggle,
     initPasswordStrength,
     initPasswordRequirements
 } from '../utils/form-utils.js';
 
+const PASSWORD_POLICY = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,128}$/;
+
 export function renderForgotPasswordResetPage() {
     const app = document.getElementById('app');
 
-    const otpVerified = sessionStorage.getItem('otpVerified');
-    if (!otpVerified) {
+    const resetToken = sessionStorage.getItem('resetToken');
+    if (!resetToken) {
         window.router.navigate('/forgot-password');
         return;
     }
 
-    const identifier = sessionStorage.getItem('resetIdentifier');
+    const identifier = sessionStorage.getItem('resetIdentifier') || 'your account';
 
     app.innerHTML = `
         <div class="auth-page">
             <div class="auth-container">
                 <div class="auth-card">
                     <h2 class="auth-title">Reset Your Password</h2>
-                    <p class="auth-subtitle">Enter your new password for <strong>${identifier}</strong></p>
-                    
+                    <p class="auth-subtitle">Enter your new password for <strong>${escapeHtml(identifier)}</strong></p>
+
                     <form id="resetPasswordForm" class="auth-form">
                         <div class="form-group">
                             <label for="password">New Password *</label>
                             <div class="password-input-wrapper">
-                                <input 
-                                    type="password" 
-                                    id="password" 
-                                    name="password" 
-                                    class="form-input" 
+                                <input
+                                    type="password"
+                                    id="password"
+                                    name="password"
+                                    class="form-input"
                                     placeholder="Create a strong password"
                                     autocomplete="new-password"
                                     required
                                     minlength="8"
+                                    maxlength="128"
                                 />
                                 <button type="button" class="password-toggle" id="togglePassword" tabindex="-1" title="Show password">
                                     <span class="toggle-icon">👁️</span>
@@ -50,9 +55,9 @@ export function renderForgotPasswordResetPage() {
                                 <small>Password must contain:</small>
                                 <ul>
                                     <li>At least 8 characters</li>
-                                    <li>One uppercase letter</li>
+                                    <li>One uppercase and one lowercase letter</li>
                                     <li>One number</li>
-                                    <li>One special character</li>
+                                    <li>One special character (@$!%*?&)</li>
                                 </ul>
                             </div>
                         </div>
@@ -60,11 +65,11 @@ export function renderForgotPasswordResetPage() {
                         <div class="form-group">
                             <label for="confirmPassword">Confirm Password *</label>
                             <div class="password-input-wrapper">
-                                <input 
-                                    type="password" 
-                                    id="confirmPassword" 
-                                    name="confirmPassword" 
-                                    class="form-input" 
+                                <input
+                                    type="password"
+                                    id="confirmPassword"
+                                    name="confirmPassword"
+                                    class="form-input"
                                     placeholder="Re-enter your password"
                                     autocomplete="new-password"
                                     required
@@ -89,19 +94,17 @@ export function renderForgotPasswordResetPage() {
         </div>
     `;
 
-    // Initialize password features
     initPasswordToggle('password', 'togglePassword');
     initPasswordToggle('confirmPassword', 'toggleConfirmPassword');
     initPasswordStrength('password', 'passwordStrength');
     initPasswordRequirements('password', 'passwordRequirements');
 
-    // Handle form submission
     const form = document.getElementById('resetPasswordForm');
     const resetBtn = document.getElementById('resetBtn');
     const btnText = resetBtn.querySelector('.btn-text');
     const btnLoader = resetBtn.querySelector('.btn-loader');
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
         const password = document.getElementById('password').value;
@@ -110,36 +113,40 @@ export function renderForgotPasswordResetPage() {
 
         errorMsg.style.display = 'none';
 
-        // Validate passwords match
         if (password !== confirmPassword) {
             errorMsg.textContent = 'Passwords do not match';
             errorMsg.style.display = 'block';
             return;
         }
 
-        // Validate password strength
-        if (password.length < 8) {
-            errorMsg.textContent = 'Password must be at least 8 characters';
+        if (!PASSWORD_POLICY.test(password)) {
+            errorMsg.textContent = 'Password must be 8-128 characters and include uppercase, lowercase, a number, and a special character (@$!%*?&).';
             errorMsg.style.display = 'block';
             return;
         }
 
-        // Show loading
         resetBtn.disabled = true;
         btnText.style.display = 'none';
         btnLoader.style.display = 'inline-flex';
 
-        // Simulate password reset
-        setTimeout(() => {
-            // Clear session data
+        try {
+            await authService.resetPassword(resetToken, password);
+
             sessionStorage.removeItem('resetIdentifier');
+            sessionStorage.removeItem('resetToken');
             sessionStorage.removeItem('resetOTP');
             sessionStorage.removeItem('otpExpiry');
             sessionStorage.removeItem('otpVerified');
 
-            // Show success and redirect
             window.appFeedback.notify('Password reset successfully. You can now sign in with your new password.', { type: 'success' });
             window.router.navigate('/login');
-        }, 1500);
+        } catch (error) {
+            errorMsg.textContent = error?.response?.data?.message || 'Unable to reset password. Your reset link may have expired.';
+            errorMsg.style.display = 'block';
+        } finally {
+            resetBtn.disabled = false;
+            btnText.style.display = 'inline';
+            btnLoader.style.display = 'none';
+        }
     });
 }

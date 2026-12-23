@@ -126,14 +126,12 @@ export const adminOtpVerificationSchema = Joi.object({
  * Password Reset Validation
  */
 export const passwordResetSchema = Joi.object({
-    identifier: Joi.string()
+    resetToken: Joi.string()
         .trim()
-        .required(),
-
-    otp: Joi.string()
-        .length(6)
-        .pattern(/^\d{6}$/)
-        .required(),
+        .required()
+        .messages({
+            'any.required': 'Reset token is required'
+        }),
 
     newPassword: Joi.string()
         .min(8)

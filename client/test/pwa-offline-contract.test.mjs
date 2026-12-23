@@ -109,3 +109,24 @@ test('queue flush uses current authentication and sends restored multipart data'
     assert.deepEqual(deleted, ['queue-1']);
     assert.deepEqual(result, { synced: 1, pending: false });
 });
+
+test('manifest icons, routes, and push notification assets exist and are valid', async () => {
+    const { access } = await import('node:fs/promises');
+    const manifest = JSON.parse(await readFile(new URL('../public/manifest.json', import.meta.url), 'utf8'));
+    const worker = await readFile(new URL('../public/service-worker.js', import.meta.url), 'utf8');
+    const appSource = await readFile(new URL('../src/js/app.js', import.meta.url), 'utf8');
+
+    assert.equal(manifest.screenshots, undefined);
+    assert.equal(manifest.share_target.action, '/submit-complaint');
+    for (const icon of manifest.icons) {
+        await access(new URL(`../public${icon.src}`, import.meta.url));
+    }
+    for (const shortcut of manifest.shortcuts) {
+        assert.match(appSource, new RegExp(`router\\.register\\('${shortcut.url}'`));
+        for (const icon of shortcut.icons) {
+            await access(new URL(`../public${icon.src}`, import.meta.url));
+        }
+    }
+    assert.match(worker, /icon:\s*'\/icons\/icon-192\.png'/);
+    assert.match(worker, /badge:\s*'\/icons\/icon-96\.png'/);
+});
