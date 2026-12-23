@@ -5,6 +5,7 @@
 
 import { categoryService } from '../api/category.service.js';
 import { escapeHtml, escapeHtmlDeep, escapeJsString } from '../utils/html.js';
+import { t, getLanguage, renderLanguageSwitcher, bindLanguageSwitcher } from '../i18n/translations.js';
 
 let formData = {
     title: '',
@@ -52,7 +53,8 @@ export async function renderFileComplaintNew(_params, lifecycle) {
     categories = [];
 
     // Render page immediately
-    app.innerHTML = generatePageHTML();
+    app.innerHTML = generatePageHTML(getLanguage());
+    bindLanguageSwitcher(app, lifecycle);
     setupEventListeners();
 
     lifecycle?.onCleanup(() => {
@@ -85,36 +87,40 @@ function updateCategoryDropdown() {
     const categorySelect = document.getElementById('categorySelect');
     if (!categorySelect) return;
 
+    const lang = getLanguage();
     const currentValue = categorySelect.value;
     categorySelect.innerHTML = `
-        <option value="">Choose a category...</option>
+        <option value="">${t('complaint.chooseCategory', lang)}</option>
         ${categories.map(cat => `
-            <option value="${cat._id}">
-                ${cat.icon || '📋'} ${cat.name}
+            <option value="${escapeHtml(cat._id)}">
+                ${escapeHtml(cat.icon || '📋')} ${escapeHtml(cat.name)}
             </option>
         `).join('')}
-        <option value="other">✏️ Other (Specify below)</option>
+        <option value="other">✏️ ${t('complaint.otherCategory', lang)}</option>
     `;
     if (currentValue) categorySelect.value = currentValue;
 }
 
-function generatePageHTML() {
+function generatePageHTML(lang = getLanguage()) {
     return `
         <div class="complaint-page">
             <div class="complaint-container">
                 <div class="complaint-header">
-                    <h1>📢 Register Your Complaint</h1>
-                    <p>Your voice matters. Help us make your community better.</p>
+                    <div style="display:flex; justify-content:flex-end; margin-bottom:0.75rem;">
+                        ${renderLanguageSwitcher(lang, 'light')}
+                    </div>
+                    <h1>📢 ${t('complaint.header', lang)}</h1>
+                    <p>${t('complaint.subtitle', lang)}</p>
                 </div>
 
                 <form class="complaint-form" id="complaintForm">
                     <div class="form-section">
-                        <label class="section-label" for="complaintTitle">Complaint title</label>
+                        <label class="section-label" for="complaintTitle">${t('complaint.titleLabel', lang)}</label>
                         <input
                             type="text"
                             id="complaintTitle"
                             class="form-input"
-                            placeholder="Briefly summarize the issue"
+                            placeholder="${t('complaint.titlePlaceholder', lang)}"
                             minlength="5"
                             maxlength="100"
                             required
@@ -125,14 +131,14 @@ function generatePageHTML() {
                     <div class="form-section">
                         <label class="section-label">
                             <span class="label-icon">📝</span>
-                            <span>Describe Your Issue</span>
+                            <span>${t('complaint.descLabel', lang)}</span>
                         </label>
                         <textarea 
                             id="description" 
-                            placeholder="Please describe the problem in detail..."
+                            placeholder="${t('complaint.descPlaceholder', lang)}"
                             rows="6"
                             required
-                        >${formData.description}</textarea>
+                        >${escapeHtml(formData.description)}</textarea>
                         <div class="char-counter">
                             <span id="charCount">0</span>/500 characters
                         </div>
@@ -142,16 +148,16 @@ function generatePageHTML() {
                     <div class="form-section">
                         <label class="section-label">
                             <span class="label-icon">🏷️</span>
-                            <span>Select Category</span>
+                            <span>${t('complaint.categoryLabel', lang)}</span>
                         </label>
                         <select id="categorySelect" class="form-select" required>
-                            <option value="">Choose a category...</option>
+                            <option value="">${t('complaint.chooseCategory', lang)}</option>
                             ${categories.map(cat => `
-                                <option value="${cat._id}">
-                                    ${cat.icon || '📋'} ${cat.name}
+                                <option value="${escapeHtml(cat._id)}">
+                                    ${escapeHtml(cat.icon || '📋')} ${escapeHtml(cat.name)}
                                 </option>
                             `).join('')}
-                            <option value="other">✏️ Other (Specify below)</option>
+                            <option value="other">✏️ ${t('complaint.otherCategory', lang)}</option>
                         </select>
                         
                         <div id="customCategoryContainer" style="display: none;">
@@ -159,7 +165,7 @@ function generatePageHTML() {
                                 type="text" 
                                 id="customCategory" 
                                 class="form-input"
-                                placeholder="Enter your category..."
+                                placeholder="${t('complaint.customCategoryPlaceholder', lang)}"
                                 maxlength="50"
                             >
                         </div>

@@ -6,22 +6,25 @@
 import { profileService } from '../api/profile.service.js';
 import { Loading } from '../components/loading.js';
 import { escapeHtml, escapeHtmlDeep, safeUrl } from '../utils/html.js';
+import { t, getLanguage, renderLanguageSwitcher, bindLanguageSwitcher } from '../i18n/translations.js';
 
-export async function renderProfilePage() {
+export async function renderProfilePage(_params, lifecycle) {
     const app = document.getElementById('app');
+    const lang = getLanguage();
     const user = JSON.parse(localStorage.getItem('user') || '{}');
 
     // Show loading state
-    app.innerHTML = Loading.spinner('Loading your profile...');
+    app.innerHTML = Loading.spinner(t('profile.loading', lang));
 
     try {
         // Fetch complete profile data
         const profileData = await profileService.getProfile();
 
         // Render profile page
-        renderProfileContent(app, profileData);
+        renderProfileContent(app, profileData, lang);
 
         // Initialize event listeners
+        bindLanguageSwitcher(app, lifecycle);
         initializeProfileListeners(profileData);
 
     } catch (error) {
@@ -29,20 +32,21 @@ export async function renderProfilePage() {
         app.innerHTML = `
             <div class="container">
                 <div class="error-message">
-                    <h3>😕 Failed to load profile</h3>
-                    <p>${escapeHtml(error.message || 'Please try again later.')}</p>
-                    <button class="btn btn-primary" onclick="window.location.reload()">Retry</button>
+                    <h3>😕 ${t('profile.errorTitle', lang)}</h3>
+                    <p>${escapeHtml(error.message || t('common.error', lang))}</p>
+                    <button class="btn btn-primary" onclick="window.location.reload()">${t('common.retry', lang)}</button>
                 </div>
             </div>
         `;
     }
 }
 
-function renderProfileContent(app, profile) {
+function renderProfileContent(app, profile, lang = getLanguage()) {
     const profilePictureUrl = profile.profilePicture?.url;
     profile = escapeHtmlDeep(profile);
     const completion = calculateProfileCompletion(profile);
     const missingFields = getMissingFields(profile);
+    const memberSince = new Date(profile.memberSince || profile.createdAt).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { month: 'long', year: 'numeric' });
 
     app.innerHTML = `
         <div class="profile-page">
@@ -50,9 +54,10 @@ function renderProfileContent(app, profile) {
                 <!-- Profile Header -->
                 <div class="profile-header">
                     <button class="btn-back" onclick="window.router.navigate('/dashboard')">
-                        ← Back to Dashboard
+                        ${t('profile.back', lang)}
                     </button>
-                    <h1>My Profile</h1>
+                    <h1>${t('profile.title', lang)}</h1>
+                    ${renderLanguageSwitcher(lang, 'light')}
                 </div>
 
                 <!-- Profile Overview Section -->
@@ -74,13 +79,13 @@ function renderProfileContent(app, profile) {
                         <div class="profile-name-display">
                             <h2>${profile.firstName} ${profile.lastName}</h2>
                             <p class="profile-email">${profile.email} ${profile.verification?.email ? '✓' : ''}</p>
-                            <p class="member-since">Member since ${new Date(profile.memberSince || profile.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</p>
+                            <p class="member-since">${t('profile.memberSince', lang)} ${escapeHtml(memberSince)}</p>
                         </div>
                     </div>
 
                     <!-- Profile Completion Card -->
                     <div class="profile-completion-card">
-                        <h3>Profile Completion</h3>
+                        <h3>${t('profile.completion', lang)}</h3>
                         <div class="completion-progress">
                             <div class="progress-bar">
                                 <div class="progress-fill" style="width: ${completion}%"></div>
@@ -89,14 +94,14 @@ function renderProfileContent(app, profile) {
                         </div>
                         ${missingFields.length > 0 ? `
                             <div class="missing-fields">
-                                <p><strong>Complete your profile:</strong></p>
+                                <p><strong>${t('profile.completePrompt', lang)}</strong></p>
                                 <ul>
-                                    ${missingFields.map(field => `<li>• ${field}</li>`).join('')}
+                                    ${missingFields.map(field => `<li>• ${escapeHtml(field)}</li>`).join('')}
                                 </ul>
                             </div>
                         ` : `
                             <div class="profile-complete">
-                                <p>🎉 Your profile is complete!</p>
+                                <p>🎉 ${t('profile.completeMsg', lang)}</p>
                             </div>
                         `}
                     </div>

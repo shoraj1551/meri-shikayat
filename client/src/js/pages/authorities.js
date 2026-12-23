@@ -6,20 +6,22 @@
 import { fetchAllDepartments } from '../services/authorities.service.js';
 import { Loading } from '../components/loading.js';
 import { escapeHtml } from '../utils/html.js';
+import { t, getLanguage, renderLanguageSwitcher, bindLanguageSwitcher } from '../i18n/translations.js';
 
 const safeColor = (color) => /^#[0-9a-fA-F]{3,8}$/.test(String(color || '').trim()) ? String(color).trim() : '#667eea';
 
-export async function renderAuthoritiesPage() {
+export async function renderAuthoritiesPage(_params, lifecycle) {
     const app = document.getElementById('app');
+    const lang = getLanguage();
 
     // Show loading state
-    app.innerHTML = `<main class="legal-page authorities-page">${Loading.state('loading', { message: 'Loading departments', count: 4 })}</main>`;
+    app.innerHTML = `<main class="legal-page authorities-page">${Loading.state('loading', { message: t('authDir.loading', lang), count: 4 })}</main>`;
 
     try {
         // Fetch real data from API
         const allAuthorities = await fetchAllDepartments();
         if (allAuthorities.length === 0) {
-            app.innerHTML = `<main class="legal-page container">${Loading.empty('No departments available', 'Connected government departments will appear here when they become available.')}</main>`;
+            app.innerHTML = `<main class="legal-page container">${Loading.empty(t('authDir.emptyTitle', lang), t('authDir.emptyDesc', lang))}</main>`;
             return;
         }
         const primaryAuthorities = allAuthorities.filter(auth => auth.category === 'Primary');
@@ -37,9 +39,12 @@ export async function renderAuthoritiesPage() {
             <div class="legal-page authorities-page">
                 <header class="legal-header">
                     <div class="container">
-                        <a href="/" class="back-link">← Back to Home</a>
-                        <h1 class="page-title">Connected Authorities</h1>
-                        <p class="page-subtitle">Government departments working with Meri Shikayat</p>
+                        <div class="auth-header-actions">
+                            <a href="/" class="back-link">${t('auth.backHome', lang)}</a>
+                            ${renderLanguageSwitcher(lang, 'dark')}
+                        </div>
+                        <h1 class="page-title">${t('authDir.title', lang)}</h1>
+                        <p class="page-subtitle">${t('authDir.subtitle', lang)}</p>
                     </div>
                 </header>
                 
@@ -51,22 +56,22 @@ export async function renderAuthoritiesPage() {
                                 <div class="auth-stat-card">
                                     <div class="stat-icon">🏛️</div>
                                     <div class="stat-number">${escapeHtml(stats.totalDepartments)}</div>
-                                    <div class="stat-label">Connected Departments</div>
+                                    <div class="stat-label">${t('authDir.connectedDepts', lang)}</div>
                                 </div>
                                 <div class="auth-stat-card">
                                     <div class="stat-icon">📝</div>
                                     <div class="stat-number">Real-Time</div>
-                                    <div class="stat-label">Live Statistics</div>
+                                    <div class="stat-label">${t('authDir.liveStats', lang)}</div>
                                 </div>
                                 <div class="auth-stat-card">
                                     <div class="stat-icon">✅</div>
                                     <div class="stat-number">Active</div>
-                                    <div class="stat-label">All Departments Active</div>
+                                    <div class="stat-label">${t('authDir.allActive', lang)}</div>
                                 </div>
                                 <div class="auth-stat-card">
                                     <div class="stat-icon">⭐</div>
                                     <div class="stat-number">24/7</div>
-                                    <div class="stat-label">Support Available</div>
+                                    <div class="stat-label">${t('authDir.support247', lang)}</div>
                                 </div>
                             </div>
                         </section>
@@ -74,7 +79,7 @@ export async function renderAuthoritiesPage() {
                         <!-- Primary Authorities -->
                         <section class="legal-section">
                             <div class="section-header">
-                                <h2>Primary Departments</h2>
+                                <h2>${t('authDir.primaryTitle', lang)}</h2>
                             </div>
                             
                             <div class="authorities-grid">
@@ -83,9 +88,9 @@ export async function renderAuthoritiesPage() {
                                         <div class="authority-icon" style="background: ${safeColor(auth.color)}">
                                             ${escapeHtml(auth.icon)}
                                         </div>
-                                        <h3>${escapeHtml(auth.name)}</h3>
+                                        <h3>${escapeHtml(lang === 'hi' ? (auth.nameHindi || auth.name) : auth.name)}</h3>
                                         <p class="hindi-name" lang="hi">${escapeHtml(auth.nameHindi)}</p>
-                                        <div class="view-details">View Details →</div>
+                                        <div class="view-details">${t('authDir.viewDetails', lang)}</div>
                                     </a>
                                 `).join('')}
                             </div>
@@ -95,7 +100,7 @@ export async function renderAuthoritiesPage() {
                         ${additionalAuthorities.length > 0 ? `
                             <section class="legal-section">
                                 <div class="section-header">
-                                    <h2>Additional Departments</h2>
+                                    <h2>${t('authDir.additionalTitle', lang)}</h2>
                                 </div>
                                 
                                 <div class="authorities-grid">
@@ -104,9 +109,9 @@ export async function renderAuthoritiesPage() {
                                             <div class="authority-icon" style="background: ${safeColor(auth.color)}">
                                                 ${escapeHtml(auth.icon)}
                                             </div>
-                                            <h3>${escapeHtml(auth.name)}</h3>
+                                            <h3>${escapeHtml(lang === 'hi' ? (auth.nameHindi || auth.name) : auth.name)}</h3>
                                             <p class="hindi-name" lang="hi">${escapeHtml(auth.nameHindi)}</p>
-                                            <div class="view-details">View Details →</div>
+                                            <div class="view-details">${t('authDir.viewDetails', lang)}</div>
                                         </a>
                                     `).join('')}
                                 </div>
@@ -115,11 +120,11 @@ export async function renderAuthoritiesPage() {
 
                         <!-- CTA Section -->
                         <section class="support-cta">
-                            <h2>Need to File a Complaint?</h2>
-                            <p>Our connected departments are ready to help resolve your issues</p>
+                            <h2>${t('authDir.ctaTitle', lang)}</h2>
+                            <p>${t('authDir.ctaDesc', lang)}</p>
                             <div class="support-buttons">
-                                <a href="/submit-complaint" class="btn btn-primary">File Complaint</a>
-                                <a href="/how-it-works" class="btn btn-outline-primary">How It Works</a>
+                                <a href="/submit-complaint" class="btn btn-primary">${t('hero.cta.primary', lang)}</a>
+                                <a href="/how-it-works" class="btn btn-outline-primary">${t('nav.howItWorks', lang)}</a>
                             </div>
                         </section>
                     </div>
@@ -127,7 +132,8 @@ export async function renderAuthoritiesPage() {
             </div>
         `;
 
-        // Add event listener for back link
+        // Bind language switcher and back link
+        bindLanguageSwitcher(app, lifecycle);
         app.querySelector('.back-link').addEventListener('click', (e) => {
             e.preventDefault();
             window.history.back();
@@ -145,7 +151,7 @@ export async function renderAuthoritiesPage() {
         });
     } catch (error) {
         console.error('Error loading authorities:', error);
-        app.innerHTML = `<main class="legal-page container">${Loading.error('Departments unavailable', 'We could not load the department directory. Please try again.', { actionLabel: 'Try again' })}</main>`;
-        app.querySelector('[data-state-action="retry"]')?.addEventListener('click', renderAuthoritiesPage);
+        app.innerHTML = `<main class="legal-page container">${Loading.error(t('authDir.errorTitle', lang), t('authDir.errorDesc', lang), { actionLabel: t('common.retry', lang) })}</main>`;
+        app.querySelector('[data-state-action="retry"]')?.addEventListener('click', () => renderAuthoritiesPage(_params, lifecycle));
     }
 }

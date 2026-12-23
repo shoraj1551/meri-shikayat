@@ -2,9 +2,11 @@ import { complaintService } from '../api/complaint.service.js';
 import { storiesService } from '../api/stories.service.js';
 import { Loading } from '../components/loading.js';
 import { escapeHtml, escapeHtmlDeep, safeUrl } from '../utils/html.js';
+import { t, getLanguage, renderLanguageSwitcher, bindLanguageSwitcher } from '../i18n/translations.js';
 
-export async function renderDashboardPage() {
+export async function renderDashboardPage(_params, lifecycle) {
     const app = document.getElementById('app');
+    const lang = getLanguage();
 
     // Check authentication
     const token = localStorage.getItem('token');
@@ -47,7 +49,7 @@ export async function renderDashboardPage() {
         </div>
     `;
 
-    app.innerHTML = `<main class="dashboard-page container">${Loading.state('loading', { message: 'Loading your dashboard', count: 5 })}</main>`;
+    app.innerHTML = `<main class="dashboard-page container">${Loading.state('loading', { message: t('dashboard.loading', lang), count: 5 })}</main>`;
 
     try {
         // Fetch data
@@ -63,26 +65,22 @@ export async function renderDashboardPage() {
         };
 
         // Render Premium Dashboard
-        renderPremiumContent(app, user, myComplaints, stats);
+        renderPremiumContent(app, user, myComplaints, stats, lang, lifecycle);
 
     } catch (error) {
         console.error('Dashboard Error:', error);
-        app.innerHTML = `
-            <div class="container">
-                <div class="error-message">
-                    <h3>😕 Something went wrong</h3>
-                    <p>Failed to load your dashboard. Please try again.</p>
-                    <button class="btn btn-primary" onclick="window.location.reload()">Retry</button>
-                </div>
-            </div>
-        `;
-        app.innerHTML = `<main class="dashboard-page container">${Loading.error('Dashboard unavailable', 'We could not load your complaints and statistics. Please try again.', { actionLabel: 'Try again' })}</main>`;
-        app.querySelector('[data-state-action="retry"]')?.addEventListener('click', renderDashboardPage);
+        app.innerHTML = `<main class="dashboard-page container">${Loading.error(t('dashboard.errorTitle', lang), t('dashboard.errorDesc', lang), { actionLabel: t('common.retry', lang) })}</main>`;
+        app.querySelector('[data-state-action="retry"]')?.addEventListener('click', () => renderDashboardPage(_params, lifecycle));
     }
 }
 
-function renderPremiumContent(app, user, complaints, stats) {
-    const dateStr = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+function renderPremiumContent(app, user, complaints, stats, lang, lifecycle) {
+    const dateStr = new Date().toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    const fullName = escapeHtml(`${user.firstName || 'User'} ${user.lastName || ''}`.trim());
+    const initials = escapeHtml(`${user.firstName?.[0] || 'U'}${user.lastName?.[0] || ''}`);
+    const locationText = user.location
+        ? `${escapeHtml(user.location.city || '')}, ${escapeHtml(user.location.district || '')} - ${escapeHtml(user.location.pincode || '')}`
+        : '';
 
     app.innerHTML = `
         <div class="dashboard-page">
@@ -90,20 +88,21 @@ function renderPremiumContent(app, user, complaints, stats) {
                 <!-- Enhanced Header -->
                 <div class="dashboard-header-enhanced">
                     <div class="header-left">
-                        <h1 class="welcome-title">Welcome back, ${user.firstName || 'User'} ${user.lastName || ''}! 👋</h1>
+                        <h1 class="welcome-title">${t('dashboard.welcome', lang)}, ${fullName}! 👋</h1>
                         <div class="header-meta">
-                            <span class="header-date">📅 ${dateStr}</span>
-                            ${user.location ? `<span class="header-location">📍 ${user.location.city || ''}, ${user.location.district || ''} - ${user.location.pincode || ''}</span>` : ''}
+                            <span class="header-date">📅 ${escapeHtml(dateStr)}</span>
+                            ${locationText ? `<span class="header-location">📍 ${locationText}</span>` : ''}
                         </div>
                     </div>
                     <div class="header-right">
-                        <button class="btn-profile-enhanced" onclick="window.router.navigate('/profile')" title="View Profile">
-                            <span class="profile-avatar">${(user.firstName?.[0] || 'U')}${(user.lastName?.[0] || '')}</span>
-                            <span class="profile-text">Profile</span>
+                        ${renderLanguageSwitcher(lang, 'light')}
+                        <button class="btn-profile-enhanced" onclick="window.router.navigate('/profile')" title="${t('dashboard.profile', lang)}">
+                            <span class="profile-avatar">${initials}</span>
+                            <span class="profile-text">${t('dashboard.profile', lang)}</span>
                         </button>
-                        <button class="btn-logout" id="logoutBtn" title="Logout">
+                        <button class="btn-logout" id="logoutBtn" title="${t('dashboard.logout', lang)}">
                             <span class="logout-icon">🚪</span>
-                            <span class="logout-text">Logout</span>
+                            <span class="logout-text">${t('dashboard.logout', lang)}</span>
                         </button>
                     </div>
                 </div>
@@ -114,15 +113,15 @@ function renderPremiumContent(app, user, complaints, stats) {
                         <div class="banner-content">
                             <div class="banner-icon">⚠️</div>
                             <div class="banner-text">
-                                <strong>Account Verification Required</strong>
+                                <strong>${t('dashboard.verifyTitle', lang)}</strong>
                                 <p>
                                     ${user.userType === 'general_user'
-                ? 'Please verify your email or phone number to fully activate your account.'
-                : 'Please verify both your email and phone number to fully activate your account.'}
+                ? t('dashboard.verifySingle', lang)
+                : t('dashboard.verifyBoth', lang)}
                                 </p>
                             </div>
                             <button class="btn btn-primary" onclick="window.router.navigate('/verify-account')">
-                                Verify Now
+                                ${t('dashboard.verifyNow', lang)}
                             </button>
                         </div>
                     </div>
@@ -133,8 +132,8 @@ function renderPremiumContent(app, user, complaints, stats) {
                     <button class="btn-cta-primary-large" onclick="window.router.navigate('/submit-complaint')">
                         <span class="cta-icon-large">📝</span>
                         <div class="cta-content">
-                            <strong>Report an Issue</strong>
-                            <small>Help improve your community</small>
+                            <strong>${t('dashboard.reportIssue', lang)}</strong>
+                            <small>${t('dashboard.reportHint', lang)}</small>
                         </div>
                     </button>
                 </div>
@@ -143,34 +142,34 @@ function renderPremiumContent(app, user, complaints, stats) {
                 <div class="stats-grid-premium">
                     <div class="stat-card-premium stat-card-total">
                         <div class="stat-header">
-                            <span class="stat-label">Total Issues</span>
+                            <span class="stat-label">${t('dashboard.totalIssues', lang)}</span>
                             <div class="stat-icon-wrapper">📊</div>
                         </div>
                         <div class="stat-value-big count-up" data-target="${stats.total}">0</div>
                         <div class="stat-trend neutral">
-                            <span>Lifetime submissions</span>
+                            <span>${t('dashboard.lifetime', lang)}</span>
                         </div>
                     </div>
 
                     <div class="stat-card-premium stat-card-pending">
                         <div class="stat-header">
-                            <span class="stat-label">In Progress</span>
+                            <span class="stat-label">${t('dashboard.inProgress', lang)}</span>
                             <div class="stat-icon-wrapper">⏳</div>
                         </div>
                         <div class="stat-value-big count-up" data-target="${stats.pending}">0</div>
                         <div class="stat-trend neutral">
-                            <span>Awaiting resolution</span>
+                            <span>${t('dashboard.awaiting', lang)}</span>
                         </div>
                     </div>
 
                     <div class="stat-card-premium stat-card-resolved">
                         <div class="stat-header">
-                            <span class="stat-label">Resolved</span>
+                            <span class="stat-label">${t('dashboard.resolved', lang)}</span>
                             <div class="stat-icon-wrapper">✅</div>
                         </div>
                         <div class="stat-value-big count-up" data-target="${stats.resolved}">0</div>
                         <div class="stat-trend positive">
-                            <span>Success rate: ${stats.total > 0 ? Math.round((stats.resolved / stats.total) * 100) : 0}%</span>
+                            <span>${t('dashboard.successRate', lang)}: ${stats.total > 0 ? Math.round((stats.resolved / stats.total) * 100) : 0}%</span>
                         </div>
                     </div>
                 </div>
@@ -180,19 +179,19 @@ function renderPremiumContent(app, user, complaints, stats) {
                     <!-- Left Column: My Complaints --  -->
                     <div class="main-content">
                         <div class="my-complaints-header">
-                            <h2 class="section-title">My Complaints</h2>
+                            <h2 class="section-title">${t('dashboard.myComplaints', lang)}</h2>
                             <div class="complaint-filters">
                                 <button class="filter-btn active" data-filter="all">
-                                    All <span class="filter-count">${stats.total}</span>
+                                    ${t('dashboard.filterAll', lang)} <span class="filter-count">${stats.total}</span>
                                 </button>
                                 <button class="filter-btn" data-filter="pending">
-                                    Pending <span class="filter-count">${stats.pending}</span>
+                                    ${t('dashboard.filterPending', lang)} <span class="filter-count">${stats.pending}</span>
                                 </button>
                                 <button class="filter-btn" data-filter="resolved">
-                                    Resolved <span class="filter-count">${stats.resolved}</span>
+                                    ${t('dashboard.filterResolved', lang)} <span class="filter-count">${stats.resolved}</span>
                                 </button>
                                 <button class="filter-btn" data-filter="rejected">
-                                    Rejected <span class="filter-count">${stats.rejected}</span>
+                                    ${t('dashboard.filterRejected', lang)} <span class="filter-count">${stats.rejected}</span>
                                 </button>
                             </div>
                         </div>
@@ -302,7 +301,8 @@ function renderPremiumContent(app, user, complaints, stats) {
         </div>
     `;
 
-    // Initialize Animations
+    // Bind language switcher & Initialize Animations
+    bindLanguageSwitcher(app, lifecycle);
     animateCounters();
 
     // Logout handler
