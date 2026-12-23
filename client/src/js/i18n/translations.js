@@ -256,7 +256,66 @@ export const translations = {
         'authDir.additionalTitle': 'Additional Departments',
         'authDir.viewDetails': 'View Details →',
         'authDir.ctaTitle': 'Need to File a Complaint?',
-        'authDir.ctaDesc': 'Our connected departments are ready to help resolve your issues'
+        'authDir.ctaDesc': 'Our connected departments are ready to help resolve your issues',
+
+        // Authority Detail
+        'authDetail.loading': 'Loading department information',
+        'authDetail.notFound': 'Department not found',
+        'authDetail.notFoundDesc': 'The requested department is unavailable or may have been removed.',
+        'authDetail.errorTitle': 'Department unavailable',
+        'authDetail.errorDesc': 'We could not load this department. Please try again.',
+        'authDetail.back': '← Back to Authorities',
+        'authDetail.statsTitle': 'Performance Statistics',
+        'authDetail.received': 'Received',
+        'authDetail.inProgress': 'In Progress',
+        'authDetail.resolved': 'Resolved',
+        'authDetail.avgResponse': 'Avg Response Time',
+        'authDetail.avgResolution': 'Avg Resolution Time',
+        'authDetail.avgRating': 'Average Rating',
+        'authDetail.officesTitle': 'Offices & Contact Information',
+        'authDetail.address': 'Address',
+        'authDetail.phones': 'Phone Numbers',
+        'authDetail.emails': 'Email Addresses',
+        'authDetail.hours': 'Office Hours',
+        'authDetail.available247': '24/7 Available',
+        'authDetail.personnelTitle': 'Key Personnel',
+        'authDetail.ctaTitle': 'Need to File a Complaint?',
+        'authDetail.ctaDesc': 'Report issues related to',
+        'authDetail.ctaBtn': 'File Complaint with',
+        'authDetail.viewAll': 'View All Departments',
+
+        // Verify Account
+        'verify.title': 'Verify Your Account',
+        'verify.both': 'Please verify both your email and phone number to activate your account.',
+        'verify.either': 'Please verify your email or phone number to activate your account.',
+        'verify.errorTitle': 'Error Loading Verification',
+        'verify.errorDesc': 'Please try again or contact support.',
+        'verify.goDashboard': 'Go to Dashboard',
+        'verify.doneTitle': 'Account Verified!',
+        'verify.doneDesc': 'Your account has been successfully verified.',
+        'verify.emailTitle': 'Email Verification',
+        'verify.phoneTitle': 'Phone Verification',
+        'verify.verified': 'Verified',
+
+        // Admin Dashboard
+        'adminDash.portal': 'ADMIN PORTAL',
+        'adminDash.title': 'Admin Dashboard',
+        'adminDash.complaints': 'Complaints',
+        'adminDash.pendingAdmins': 'Pending Admins',
+        'adminDash.permissions': 'Permissions',
+        'adminDash.myAccess': 'My Access',
+        'adminDash.welcome': 'Welcome back',
+        'adminDash.totalComplaints': 'Total Complaints',
+        'adminDash.pending': 'Pending',
+        'adminDash.resolved': 'Resolved',
+        'adminDash.activeUsers': 'Active Users',
+
+        // Registration
+        'reg.step1': 'Select Role',
+        'reg.step2': 'Basic Info',
+        'reg.step3': 'Complete',
+        'reg.alreadyHave': 'Already have an account?',
+        'reg.loginHere': 'Login here'
     },
 
     hi: {
@@ -508,7 +567,66 @@ export const translations = {
         'authDir.additionalTitle': 'अतिरिक्त विभाग',
         'authDir.viewDetails': 'विवरण देखें →',
         'authDir.ctaTitle': 'शिकायत दर्ज करनी है?',
-        'authDir.ctaDesc': 'हमारे जुड़े विभाग आपकी समस्या के समाधान के लिए तैयार हैं'
+        'authDir.ctaDesc': 'हमारे जुड़े विभाग आपकी समस्या के समाधान के लिए तैयार हैं',
+
+        // Authority Detail
+        'authDetail.loading': 'विभाग की जानकारी लोड हो रही है',
+        'authDetail.notFound': 'विभाग नहीं मिला',
+        'authDetail.notFoundDesc': 'अनुरोधित विभाग उपलब्ध नहीं है या हटाया जा चुका है।',
+        'authDetail.errorTitle': 'विभाग उपलब्ध नहीं',
+        'authDetail.errorDesc': 'हम यह विभाग लोड नहीं कर सके। कृपया पुनः प्रयास करें।',
+        'authDetail.back': '← सभी विभागों पर वापस जाएं',
+        'authDetail.statsTitle': 'प्रदर्शन आंकड़े',
+        'authDetail.received': 'प्राप्त',
+        'authDetail.inProgress': 'प्रगति में',
+        'authDetail.resolved': 'हल',
+        'authDetail.avgResponse': 'औसत प्रतिक्रिया समय',
+        'authDetail.avgResolution': 'औसत समाधान समय',
+        'authDetail.avgRating': 'औसत रेटिंग',
+        'authDetail.officesTitle': 'कार्यालय और संपर्क जानकारी',
+        'authDetail.address': 'पता',
+        'authDetail.phones': 'फ़ोन नंबर',
+        'authDetail.emails': 'ईमेल पते',
+        'authDetail.hours': 'कार्यालय समय',
+        'authDetail.available247': '24/7 उपलब्ध',
+        'authDetail.personnelTitle': 'प्रमुख अधिकारी',
+        'authDetail.ctaTitle': 'शिकायत दर्ज करनी है?',
+        'authDetail.ctaDesc': 'इससे संबंधित समस्याएं दर्ज करें:',
+        'authDetail.ctaBtn': 'शिकायत दर्ज करें:',
+        'authDetail.viewAll': 'सभी विभाग देखें',
+
+        // Verify Account
+        'verify.title': 'अपना खाता सत्यापित करें',
+        'verify.both': 'अपना खाता सक्रिय करने के लिए कृपया ईमेल और फोन नंबर दोनों सत्यापित करें।',
+        'verify.either': 'अपना खाता सक्रिय करने के लिए कृपया अपना ईमेल या फोन नंबर सत्यापित करें।',
+        'verify.errorTitle': 'सत्यापन लोड करने में त्रुटि',
+        'verify.errorDesc': 'कृपया पुनः प्रयास करें या सहायता से संपर्क करें।',
+        'verify.goDashboard': 'डैशबोर्ड पर जाएं',
+        'verify.doneTitle': 'खाता सत्यापित हो गया!',
+        'verify.doneDesc': 'आपका खाता सफलतापूर्वक सत्यापित हो गया है।',
+        'verify.emailTitle': 'ईमेल सत्यापन',
+        'verify.phoneTitle': 'फ़ोन सत्यापन',
+        'verify.verified': 'सत्यापित',
+
+        // Admin Dashboard
+        'adminDash.portal': 'एडमिन पोर्टल',
+        'adminDash.title': 'एडमिन डैशबोर्ड',
+        'adminDash.complaints': 'शिकायतें',
+        'adminDash.pendingAdmins': 'लंबित एडमिन',
+        'adminDash.permissions': 'अनुमतियां',
+        'adminDash.myAccess': 'मेरी पहुंच',
+        'adminDash.welcome': 'वापसी पर स्वागत है',
+        'adminDash.totalComplaints': 'कुल शिकायतें',
+        'adminDash.pending': 'लंबित',
+        'adminDash.resolved': 'हल की गईं',
+        'adminDash.activeUsers': 'सक्रिय उपयोगकर्ता',
+
+        // Registration
+        'reg.step1': 'भूमिका चुनें',
+        'reg.step2': 'बुनियादी जानकारी',
+        'reg.step3': 'पूर्ण',
+        'reg.alreadyHave': 'पहले से खाता है?',
+        'reg.loginHere': 'यहां लॉगिन करें'
     }
 };
 

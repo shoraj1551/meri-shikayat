@@ -6,6 +6,7 @@
 import { verificationService } from '../api/verification.service.js';
 import { createOTPInput, addOTPStyles } from '../components/otp-input.js';
 import { escapeHtml } from '../utils/html.js';
+import { t, getLanguage, renderLanguageSwitcher, bindLanguageSwitcher } from '../i18n/translations.js';
 
 let emailOTPComponent = null;
 let phoneOTPComponent = null;
@@ -13,6 +14,7 @@ let verificationData = null;
 
 export async function renderVerifyAccountPage(_params, lifecycle) {
     const app = document.getElementById('app');
+    const lang = getLanguage();
 
     // Add OTP styles
     addOTPStyles();
@@ -20,7 +22,7 @@ export async function renderVerifyAccountPage(_params, lifecycle) {
     // Show loading
     app.innerHTML = `
         <div class="container">
-            <div class="loading-spinner">Loading...</div>
+            <div class="loading-spinner">${t('common.loading', lang)}</div>
         </div>
     `;
 
@@ -29,23 +31,24 @@ export async function renderVerifyAccountPage(_params, lifecycle) {
         const response = await verificationService.getStatus();
         verificationData = response.data;
 
-        app.innerHTML = generateVerificationHTML();
+        app.innerHTML = generateVerificationHTML(lang);
+        bindLanguageSwitcher(app, lifecycle);
         initializeEventListeners(lifecycle);
     } catch (error) {
         console.error('Error loading verification page:', error);
         app.innerHTML = `
             <div class="container">
                 <div class="error-message">
-                    <h3>😕 Error Loading Verification</h3>
-                    <p>Please try again or contact support.</p>
-                    <button class="btn btn-primary" onclick="window.router.navigate('/dashboard')">Go to Dashboard</button>
+                    <h3>😕 ${t('verify.errorTitle', lang)}</h3>
+                    <p>${t('verify.errorDesc', lang)}</p>
+                    <button class="btn btn-primary" onclick="window.router.navigate('/dashboard')">${t('verify.goDashboard', lang)}</button>
                 </div>
             </div>
         `;
     }
 }
 
-function generateVerificationHTML() {
+function generateVerificationHTML(lang = getLanguage()) {
     const { email, phone, verificationStatus, requiresBoth } = verificationData;
 
     const emailVerified = verificationStatus.email;
@@ -56,24 +59,25 @@ function generateVerificationHTML() {
         <div class="verify-account-page">
             <div class="container">
                 <div class="verify-header">
-                    <button class="back-btn" onclick="window.router.navigate('/dashboard')">
-                        ← Back to Dashboard
-                    </button>
-                    <h1>🔐 Verify Your Account</h1>
+                    <div class="auth-header-actions">
+                        <button class="back-btn" onclick="window.router.navigate('/dashboard')">
+                            ${t('profile.back', lang)}
+                        </button>
+                        ${renderLanguageSwitcher(lang, 'light')}
+                    </div>
+                    <h1>🔐 ${t('verify.title', lang)}</h1>
                     <p class="verify-subtitle">
-                        ${requiresBoth
-            ? 'Please verify both your email and phone number to activate your account.'
-            : 'Please verify your email or phone number to activate your account.'}
+                        ${requiresBoth ? t('verify.both', lang) : t('verify.either', lang)}
                     </p>
                 </div>
 
                 ${allVerified ? `
                     <div class="success-card">
                         <div class="success-icon">✅</div>
-                        <h2>Account Verified!</h2>
-                        <p>Your account has been successfully verified.</p>
+                        <h2>${t('verify.doneTitle', lang)}</h2>
+                        <p>${t('verify.doneDesc', lang)}</p>
                         <button class="btn btn-primary" onclick="window.router.navigate('/dashboard')">
-                            Go to Dashboard
+                            ${t('verify.goDashboard', lang)}
                         </button>
                     </div>
                 ` : `
@@ -83,10 +87,10 @@ function generateVerificationHTML() {
                                 <div class="card-header">
                                     <div class="icon-badge">📧</div>
                                     <div>
-                                        <h3>Email Verification</h3>
+                                        <h3>${t('verify.emailTitle', lang)}</h3>
                                         <p class="masked-value">${escapeHtml(email)}</p>
                                     </div>
-                                    ${emailVerified ? '<span class="verified-badge">✓ Verified</span>' : ''}
+                                    ${emailVerified ? `<span class="verified-badge">✓ ${t('verify.verified', lang)}</span>` : ''}
                                 </div>
 
                                 ${!emailVerified ? `

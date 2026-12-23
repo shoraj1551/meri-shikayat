@@ -4,9 +4,11 @@
 
 import { adminService } from '../api/admin.service.js';
 import { escapeHtml } from '../utils/html.js';
+import { t, getLanguage, renderLanguageSwitcher, bindLanguageSwitcher } from '../i18n/translations.js';
 
 export async function renderAdminDashboard(_params, lifecycle) {
     const app = document.getElementById('app');
+    const lang = getLanguage();
     const admin = adminService.getCurrentAdmin();
 
     if (!admin) {
@@ -24,34 +26,34 @@ export async function renderAdminDashboard(_params, lifecycle) {
             <aside class="sidebar">
                 <div class="sidebar-header">
                     <div class="logo">Meri Shikayat</div>
-                    <div class="admin-badge">ADMIN PORTAL</div>
+                    <div class="admin-badge">${t('adminDash.portal', lang)}</div>
                 </div>
                 
                 <nav class="sidebar-nav">
                     <a href="/admin/dashboard" class="nav-item active">
-                        <i class="icon">📊</i> Dashboard
+                        <i class="icon">📊</i> ${t('nav.dashboard', lang)}
                     </a>
                     
                     ${hasPermission('viewComplaints') ? `
                     <a href="/admin/complaints" class="nav-item">
-                        <i class="icon">📝</i> Complaints
+                        <i class="icon">📝</i> ${t('adminDash.complaints', lang)}
                     </a>
                     ` : ''}
                     
                     ${hasPermission('manageAdmins') ? `
                     <a href="/admin/pending" class="nav-item">
-                        <i class="icon">⏳</i> Pending Admins
+                        <i class="icon">⏳</i> ${t('adminDash.pendingAdmins', lang)}
                     </a>
                     ` : ''}
                     
                     ${hasPermission('manageAdmins') ? `
                     <a href="/admin/permission-requests" class="nav-item">
-                        <i class="icon">🔑</i> Permissions
+                        <i class="icon">🔑</i> ${t('adminDash.permissions', lang)}
                     </a>
                     ` : ''}
                     
                     <a href="/admin/my-permissions" class="nav-item">
-                        <i class="icon">🛡️</i> My Access
+                        <i class="icon">🛡️</i> ${t('adminDash.myAccess', lang)}
                     </a>
                 </nav>
 
@@ -60,22 +62,25 @@ export async function renderAdminDashboard(_params, lifecycle) {
                         <div class="user-name">${escapeHtml(admin.firstName)} ${escapeHtml(admin.lastName)}</div>
                         <div class="user-role">${escapeHtml(String(admin.role || '').replace('_', ' ').toUpperCase())}</div>
                     </div>
-                    <button id="logoutBtn" class="btn btn-outline btn-sm">Logout</button>
+                    <button id="logoutBtn" class="btn btn-outline btn-sm">${t('dashboard.logout', lang)}</button>
                 </div>
             </aside>
 
             <!-- Main Content -->
             <main class="main-content">
                 <header class="top-bar">
-                    <h1 class="page-title">Admin Dashboard</h1>
-                    <div class="date-display">${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</div>
+                    <h1 class="page-title">${t('adminDash.title', lang)}</h1>
+                    <div style="display:flex; align-items:center; gap:0.75rem;">
+                        ${renderLanguageSwitcher(lang, 'light')}
+                        <div class="date-display">${new Date().toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</div>
+                    </div>
                 </header>
 
                 <div class="dashboard-grid">
                     <!-- Welcome Card -->
                     <div class="glass-card welcome-card-admin">
                         <div class="welcome-icon">👋</div>
-                        <h2>Welcome back, ${escapeHtml(admin.firstName)}!</h2>
+                        <h2>${t('adminDash.welcome', lang)}, ${escapeHtml(admin.firstName)}!</h2>
                         <p class="role-badge ${admin.role === 'super_admin' ? 'super-admin-badge' : 'admin-badge-role'}">${escapeHtml(String(admin.role || '').replace('_', ' '))}</p>
                         <p class="admin-id">Admin ID: ${escapeHtml(admin.adminId)}</p>
                     </div>
@@ -146,22 +151,22 @@ export async function renderAdminDashboard(_params, lifecycle) {
                     <div class="stat-card glass-card stat-animate">
                         <div class="stat-icon">📊</div>
                         <div class="stat-value">${escapeHtml(stats.totalComplaints)}</div>
-                        <div class="stat-label">Total Complaints</div>
+                        <div class="stat-label">${t('adminDash.totalComplaints', lang)}</div>
                     </div>
                     <div class="stat-card glass-card pending stat-animate" style="animation-delay: 0.1s">
                         <div class="stat-icon">⏳</div>
                         <div class="stat-value">${escapeHtml(stats.pendingComplaints)}</div>
-                        <div class="stat-label">Pending</div>
+                        <div class="stat-label">${t('adminDash.pending', lang)}</div>
                     </div>
                     <div class="stat-card glass-card resolved stat-animate" style="animation-delay: 0.2s">
                         <div class="stat-icon">✅</div>
                         <div class="stat-value">${escapeHtml(stats.resolvedComplaints)}</div>
-                        <div class="stat-label">Resolved</div>
+                        <div class="stat-label">${t('adminDash.resolved', lang)}</div>
                     </div>
                     <div class="stat-card glass-card stat-animate" style="animation-delay: 0.3s">
                         <div class="stat-icon">👥</div>
                         <div class="stat-value">${escapeHtml(stats.activeUsers)}</div>
-                        <div class="stat-label">Active Users</div>
+                        <div class="stat-label">${t('adminDash.activeUsers', lang)}</div>
                     </div>
                 `;
             }
@@ -170,7 +175,8 @@ export async function renderAdminDashboard(_params, lifecycle) {
         }
     };
 
-    // Initial Load
+    // Bind language switcher & Initial Load
+    bindLanguageSwitcher(app, lifecycle);
     await updateStats();
 
     // Keep dashboards current when the deployment does not support persistent sockets

@@ -9,9 +9,11 @@ import FormValidator from '../utils/form-validator.js';
 import { Loading } from '../components/loading.js';
 import { apiUrl } from '../config/api.js';
 import { escapeHtml } from '../utils/html.js';
+import { t, getLanguage, renderLanguageSwitcher, bindLanguageSwitcher } from '../i18n/translations.js';
 
-export function renderMultiRoleRegisterPage() {
+export function renderMultiRoleRegisterPage(_params, lifecycle) {
     const app = document.getElementById('app');
+    const lang = getLanguage();
 
     // State
     let currentStep = 1;
@@ -33,36 +35,38 @@ export function renderMultiRoleRegisterPage() {
                 <div class="auth-container" style="max-width: 1200px;">
                     <div class="auth-card">
                         <div class="auth-header-actions">
-                            <a href="/" class="auth-back-link">← Back to Home</a>
+                            <a href="/" class="auth-back-link" data-i18n="auth.backHome">${t('auth.backHome', lang)}</a>
+                            ${renderLanguageSwitcher(lang, 'light')}
                         </div>
                         
                         <div class="progress-indicator">
                             <div class="progress-step active">
                                 <span class="progress-step-number">1</span>
-                                <span>Select Role</span>
+                                <span>${t('reg.step1', lang)}</span>
                             </div>
                             <div class="progress-step">
                                 <span class="progress-step-number">2</span>
-                                <span>Basic Info</span>
+                                <span>${t('reg.step2', lang)}</span>
                             </div>
                             <div class="progress-step">
                                 <span class="progress-step-number">3</span>
-                                <span>Complete</span>
+                                <span>${t('reg.step3', lang)}</span>
                             </div>
                         </div>
 
                         ${roleSelector.render()}
 
                         <p class="auth-footer">
-                            Already have an account? 
-                            <a href="/login" class="auth-link">Login here</a>
+                            ${t('reg.alreadyHave', lang)}
+                            <a href="/login" class="auth-link">${t('reg.loginHere', lang)}</a>
                         </p>
                     </div>
                 </div>
             </div>
         `;
 
-        // Attach role selector event listeners
+        // Bind language switcher and attach role selector event listeners
+        bindLanguageSwitcher(app, lifecycle);
         roleSelector.attachEventListeners();
 
         // Handle links
@@ -327,7 +331,7 @@ export function renderMultiRoleRegisterPage() {
                             <div class="form-group">
                                 <label class="checkbox-label">
                                     <input type="checkbox" id="agreeTerms" name="agreeTerms" required>
-                                    <span>I agree to the <a href="/terms" target="_blank">Terms & Conditions</a> and <a href="/privacy" target="_blank">Privacy Policy</a></span>
+                                    <span>I agree to the <a href="/terms" target="_blank" rel="noopener noreferrer">Terms & Conditions</a> and <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a></span>
                                 </label>
                             </div>
 
@@ -785,7 +789,7 @@ export function renderMultiRoleRegisterPage() {
                             <div class="form-group">
                                 <label class="checkbox-label">
                                     <input type="checkbox" id="agreeTerms" required>
-                                    <span>I confirm that the information provided is accurate and I agree to the <a href="/terms" target="_blank">Terms & Conditions</a></span>
+                                    <span>I confirm that the information provided is accurate and I agree to the <a href="/terms" target="_blank" rel="noopener noreferrer">Terms & Conditions</a></span>
                                 </label>
                             </div>
 
@@ -1087,7 +1091,7 @@ export function renderMultiRoleRegisterPage() {
                             <div class="form-group">
                                 <label class="checkbox-label">
                                     <input type="checkbox" id="agreeTerms" required>
-                                    <span>I agree to the <a href="/terms" target="_blank">Terms & Conditions</a></span>
+                                    <span>I agree to the <a href="/terms" target="_blank" rel="noopener noreferrer">Terms & Conditions</a></span>
                                 </label>
                             </div>
 

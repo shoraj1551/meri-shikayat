@@ -5,10 +5,11 @@
 
 import { getSocialFeeds, formatTimestamp, formatNumber } from '../services/social-media.service.js';
 import { escapeHtml, safeUrl } from '../utils/html.js';
+import { getLanguage } from '../i18n/translations.js';
 
 export function renderFollowUsPage() {
     const app = document.getElementById('app');
-    const lang = 'en';
+    const lang = getLanguage();
 
     // Show loading state
     app.innerHTML = `
@@ -94,7 +95,7 @@ function renderSocialFeeds(feeds, lang) {
                                     <p class="platform-handle">@MeriShikayat</p>
                                 </div>
                             </div>
-                            <a href="https://facebook.com/merishikayat" target="_blank" class="btn-follow facebook-btn">
+                            <a href="https://facebook.com/merishikayat" target="_blank" rel="noopener noreferrer" class="btn-follow facebook-btn">
                                 ${lang === 'hi' ? 'फॉलो करें' : 'Follow'}
                             </a>
                         </div>
@@ -103,7 +104,7 @@ function renderSocialFeeds(feeds, lang) {
                                 <div class="post-card facebook-card">
                                     ${post.image ? `<img src="${safeUrl(post.image)}" alt="Post image" class="post-image" loading="lazy" decoding="async">` : ''}
                                     <div class="post-content">
-                                        <p class="post-text">${post.text}</p>
+                                        <p class="post-text">${escapeHtml(post.text)}</p>
                                         <div class="post-meta">
                                             <span class="post-time">${formatTimestamp(post.timestamp)}</span>
                                             <div class="post-engagement">
@@ -112,7 +113,7 @@ function renderSocialFeeds(feeds, lang) {
                                                 <span>🔄 ${formatNumber(post.shares)}</span>
                                             </div>
                                         </div>
-                                        <a href="${post.link}" target="_blank" class="post-link">${lang === 'hi' ? 'Facebook पर देखें' : 'View on Facebook'} →</a>
+                                        <a href="${safeUrl(post.link)}" target="_blank" rel="noopener noreferrer" class="post-link">${lang === 'hi' ? 'Facebook पर देखें' : 'View on Facebook'} →</a>
                                     </div>
                                 </div>
                             `).join('')}
@@ -129,7 +130,7 @@ function renderSocialFeeds(feeds, lang) {
                                     <p class="platform-handle">@MeriShikayat</p>
                                 </div>
                             </div>
-                            <a href="https://instagram.com/merishikayat" target="_blank" class="btn-follow instagram-btn">
+                            <a href="https://instagram.com/merishikayat" target="_blank" rel="noopener noreferrer" class="btn-follow instagram-btn">
                                 ${lang === 'hi' ? 'फॉलो करें' : 'Follow'}
                             </a>
                         </div>
@@ -144,8 +145,8 @@ function renderSocialFeeds(feeds, lang) {
                                         </div>
                                     </div>
                                     <div class="post-content">
-                                        <p class="post-text">${post.text}</p>
-                                        <a href="${post.link}" target="_blank" class="post-link">${lang === 'hi' ? 'Instagram पर देखें' : 'View on Instagram'} →</a>
+                                        <p class="post-text">${escapeHtml(post.text)}</p>
+                                        <a href="${safeUrl(post.link)}" target="_blank" rel="noopener noreferrer" class="post-link">${lang === 'hi' ? 'Instagram पर देखें' : 'View on Instagram'} →</a>
                                     </div>
                                 </div>
                             `).join('')}
@@ -162,7 +163,7 @@ function renderSocialFeeds(feeds, lang) {
                                     <p class="platform-handle">@MeriShikayat</p>
                                 </div>
                             </div>
-                            <a href="https://twitter.com/merishikayat" target="_blank" class="btn-follow twitter-btn">
+                            <a href="https://twitter.com/merishikayat" target="_blank" rel="noopener noreferrer" class="btn-follow twitter-btn">
                                 ${lang === 'hi' ? 'फॉलो करें' : 'Follow'}
                             </a>
                         </div>
@@ -170,7 +171,7 @@ function renderSocialFeeds(feeds, lang) {
                             ${feeds.twitter.map(post => `
                                 <div class="post-card twitter-card">
                                     <div class="post-content">
-                                        <p class="post-text">${post.text}</p>
+                                        <p class="post-text">${escapeHtml(post.text)}</p>
                                         <div class="post-meta">
                                             <span class="post-time">${formatTimestamp(post.timestamp)}</span>
                                             <div class="post-engagement">
@@ -179,7 +180,7 @@ function renderSocialFeeds(feeds, lang) {
                                                 <span>💬 ${formatNumber(post.replies)}</span>
                                             </div>
                                         </div>
-                                        <a href="${post.link}" target="_blank" class="post-link">${lang === 'hi' ? 'X पर देखें' : 'View on X'} →</a>
+                                        <a href="${safeUrl(post.link)}" target="_blank" rel="noopener noreferrer" class="post-link">${lang === 'hi' ? 'X पर देखें' : 'View on X'} →</a>
                                     </div>
                                 </div>
                             `).join('')}
@@ -196,7 +197,7 @@ function renderSocialFeeds(feeds, lang) {
                                     <p class="platform-handle">u/MeriShikayat</p>
                                 </div>
                             </div>
-                            <a href="https://reddit.com/user/merishikayat" target="_blank" class="btn-follow reddit-btn">
+                            <a href="https://reddit.com/user/merishikayat" target="_blank" rel="noopener noreferrer" class="btn-follow reddit-btn">
                                 ${lang === 'hi' ? 'फॉलो करें' : 'Follow'}
                             </a>
                         </div>
@@ -204,9 +205,9 @@ function renderSocialFeeds(feeds, lang) {
                             ${feeds.reddit.map(post => `
                                 <div class="post-card reddit-card">
                                     <div class="post-content">
-                                        <h3 class="post-title">${post.title}</h3>
-                                        <p class="post-subreddit">${post.subreddit}</p>
-                                        <p class="post-text">${post.text}</p>
+                                        <h3 class="post-title">${escapeHtml(post.title)}</h3>
+                                        <p class="post-subreddit">${escapeHtml(post.subreddit)}</p>
+                                        <p class="post-text">${escapeHtml(post.text)}</p>
                                         <div class="post-meta">
                                             <span class="post-time">${formatTimestamp(post.timestamp)}</span>
                                             <div class="post-engagement">
@@ -214,7 +215,7 @@ function renderSocialFeeds(feeds, lang) {
                                                 <span>💬 ${formatNumber(post.comments)}</span>
                                             </div>
                                         </div>
-                                        <a href="${post.link}" target="_blank" class="post-link">${lang === 'hi' ? 'Reddit पर देखें' : 'View on Reddit'} →</a>
+                                        <a href="${safeUrl(post.link)}" target="_blank" rel="noopener noreferrer" class="post-link">${lang === 'hi' ? 'Reddit पर देखें' : 'View on Reddit'} →</a>
                                     </div>
                                 </div>
                             `).join('')}
@@ -231,7 +232,7 @@ function renderSocialFeeds(feeds, lang) {
                                     <p class="platform-handle">@MeriShikayat</p>
                                 </div>
                             </div>
-                            <a href="https://youtube.com/@merishikayat" target="_blank" class="btn-follow youtube-btn">
+                            <a href="https://youtube.com/@merishikayat" target="_blank" rel="noopener noreferrer" class="btn-follow youtube-btn">
                                 ${lang === 'hi' ? 'सब्सक्राइब करें' : 'Subscribe'}
                             </a>
                         </div>
@@ -240,16 +241,16 @@ function renderSocialFeeds(feeds, lang) {
                                 <div class="post-card youtube-card">
                                     <div class="video-thumbnail">
                                         <img src="${safeUrl(post.thumbnail)}" alt="${escapeHtml(post.title)}" loading="lazy" decoding="async">
-                                        <div class="video-duration">${post.duration}</div>
+                                        <div class="video-duration">${escapeHtml(post.duration)}</div>
                                     </div>
                                     <div class="post-content">
-                                        <h3 class="video-title">${post.title}</h3>
+                                        <h3 class="video-title">${escapeHtml(post.title)}</h3>
                                         <div class="post-meta">
                                             <span>${formatNumber(post.views)} views</span>
                                             <span>•</span>
                                             <span>${formatTimestamp(post.timestamp)}</span>
                                         </div>
-                                        <a href="${post.link}" target="_blank" class="post-link">${lang === 'hi' ? 'YouTube पर देखें' : 'Watch on YouTube'} →</a>
+                                        <a href="${safeUrl(post.link)}" target="_blank" rel="noopener noreferrer" class="post-link">${lang === 'hi' ? 'YouTube पर देखें' : 'Watch on YouTube'} →</a>
                                     </div>
                                 </div>
                             `).join('')}
@@ -261,11 +262,11 @@ function renderSocialFeeds(feeds, lang) {
                         <h2>${lang === 'hi' ? 'सभी प्लेटफॉर्म पर हमसे जुड़ें' : 'Connect with us on all platforms'}</h2>
                         <p>${lang === 'hi' ? 'नवीनतम अपडेट, सफलता की कहानियां और सामुदायिक प्रभाव के लिए हमें फॉलो करें' : 'Follow us for latest updates, success stories, and community impact'}</p>
                         <div class="social-buttons">
-                            <a href="https://facebook.com/merishikayat" target="_blank" class="social-btn facebook-btn">📘 Facebook</a>
-                            <a href="https://instagram.com/merishikayat" target="_blank" class="social-btn instagram-btn">📷 Instagram</a>
-                            <a href="https://twitter.com/merishikayat" target="_blank" class="social-btn twitter-btn">𝕏 X</a>
-                            <a href="https://reddit.com/user/merishikayat" target="_blank" class="social-btn reddit-btn">🤖 Reddit</a>
-                            <a href="https://youtube.com/@merishikayat" target="_blank" class="social-btn youtube-btn">▶️ YouTube</a>
+                            <a href="https://facebook.com/merishikayat" target="_blank" rel="noopener noreferrer" class="social-btn facebook-btn">📘 Facebook</a>
+                            <a href="https://instagram.com/merishikayat" target="_blank" rel="noopener noreferrer" class="social-btn instagram-btn">📷 Instagram</a>
+                            <a href="https://twitter.com/merishikayat" target="_blank" rel="noopener noreferrer" class="social-btn twitter-btn">𝕏 X</a>
+                            <a href="https://reddit.com/user/merishikayat" target="_blank" rel="noopener noreferrer" class="social-btn reddit-btn">🤖 Reddit</a>
+                            <a href="https://youtube.com/@merishikayat" target="_blank" rel="noopener noreferrer" class="social-btn youtube-btn">▶️ YouTube</a>
                         </div>
                     </section>
                 </div>

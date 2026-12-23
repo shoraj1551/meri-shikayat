@@ -99,7 +99,7 @@ export function renderAdminRegisterPage() {
                         <div class="form-group">
                             <label class="checkbox-label">
                                 <input type="checkbox" id="agreeTerms" name="agreeTerms" required>
-                                <span>I agree to the <a href="/terms" target="_blank">Terms & Conditions</a></span>
+                                <span>I agree to the <a href="/terms" target="_blank" rel="noopener noreferrer">Terms & Conditions</a></span>
                             </label>
                         </div>
 

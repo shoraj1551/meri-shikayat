@@ -72,7 +72,7 @@ export function renderContactPage(_params, lifecycle) {
                                     <p class="address-line">${contact.address.line2}</p>
                                     <p class="address-line">${contact.address.city}, ${contact.address.state} ${contact.address.pincode}</p>
                                 </div>
-                                <a href="https://maps.google.com/?q=${encodeURIComponent(contact.address.line1 + ' ' + contact.address.city)}" target="_blank" class="btn btn-outline-primary btn-sm" style="margin-top: 1rem;">
+                                <a href="https://maps.google.com/?q=${encodeURIComponent(contact.address.line1 + ' ' + contact.address.city)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm" style="margin-top: 1rem;">
                                     🗺️ ${lang === 'hi' ? 'मानचित्र देखें' : 'View on Map'}
                                 </a>
                             </div>
