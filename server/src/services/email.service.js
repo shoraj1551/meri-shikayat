@@ -6,6 +6,13 @@
 import nodemailer from 'nodemailer';
 import logger from '../utils/logger.js';
 
+const escapeEmailHtml = (value) => String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+
 // Create transporter (only if email credentials are configured)
 let transporter = null;
 
@@ -38,7 +45,7 @@ export async function sendAdminLoginOTP(email, otp, firstName) {
         html: `
             <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px">
                 <h1>Administrator login verification</h1>
-                <p>Hi ${firstName},</p>
+                <p>Hi ${escapeEmailHtml(firstName)},</p>
                 <p>Use this one-time code to complete your administrator login:</p>
                 <p style="font-size:32px;font-weight:bold;letter-spacing:6px">${otp}</p>
                 <p>This code expires shortly and can be used only once.</p>
@@ -97,7 +104,7 @@ export async function sendPasswordResetOTP(email, otp, firstName) {
                         <h1>🔐 Password Reset Request</h1>
                     </div>
                     <div class="content">
-                        <p>Hi <strong>${firstName}</strong>,</p>
+                        <p>Hi <strong>${escapeEmailHtml(firstName)}</strong>,</p>
                         <p>We received a request to reset your password for your Meri Shikayat account.</p>
                         
                         <div class="otp-box">
@@ -168,7 +175,7 @@ export async function sendVerificationOTP(email, otp, firstName) {
                         <h1>✉️ Verify Your Email</h1>
                     </div>
                     <div class="content">
-                        <p>Hi <strong>${firstName}</strong>,</p>
+                        <p>Hi <strong>${escapeEmailHtml(firstName)}</strong>,</p>
                         <p>Welcome to Meri Shikayat! Please verify your email address to complete your registration.</p>
                         
                         <div class="otp-box">
@@ -228,7 +235,7 @@ export async function sendPasswordResetConfirmation(email, firstName) {
                         <h1>✅ Password Reset Successful</h1>
                     </div>
                     <div class="content">
-                        <p>Hi <strong>${firstName}</strong>,</p>
+                        <p>Hi <strong>${escapeEmailHtml(firstName)}</strong>,</p>
                         
                         <div class="success-box">
                             <h2 style="color: #059669; margin: 0;">Your password has been successfully reset!</h2>
@@ -261,9 +268,42 @@ export async function sendPasswordResetConfirmation(email, firstName) {
 }
 
 /**
+ * Generic email sender used by notification workflows.
+ * Fails cleanly when mail transport is unavailable.
+ */
+export async function sendEmail({ to, subject, text, html }) {
+    if (!transporter) {
+        logger.warn('Email delivery unavailable - mail transport not configured', {
+            emailDomain: String(to || '').split('@')[1]
+        });
+        return { success: false, reason: 'email_not_configured' };
+    }
+    try {
+        const info = await transporter.sendMail({
+            from: `Meri Shikayat <${process.env.EMAIL_USER}>`,
+            to,
+            subject,
+            text,
+            html
+        });
+        return { success: true, messageId: info.messageId };
+    } catch (error) {
+        logger.error('Email delivery failed', {
+            error: error.message,
+            emailDomain: String(to || '').split('@')[1]
+        });
+        return { success: false, reason: 'delivery_failed' };
+    }
+}
+
+/**
  * Test email configuration
  */
 export async function testEmailConfig() {
+    if (!transporter) {
+        logger.warn('Email service not configured');
+        return false;
+    }
     try {
         await transporter.verify();
         logger.info('Email service is ready');

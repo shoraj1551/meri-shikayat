@@ -5,6 +5,7 @@
 import { adminService } from '../api/admin.service.js';
 import { escapeHtmlDeep } from '../utils/html.js';
 import { Loading } from '../components/loading.js';
+import { getLanguage } from '../i18n/translations.js';
 
 let currentAdminId = null;
 let currentAction = null;
@@ -167,7 +168,7 @@ export async function renderAdminPendingPage() {
                     </div>
                     <div class="detail-item">
                         <span class="detail-label">Registered On</span>
-                        <span class="detail-value">${new Date(admin.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</span>
+                        <span class="detail-value">${new Date(admin.createdAt).toLocaleDateString(getLanguage() === 'hi' ? 'hi-IN' : 'en-IN', { year: 'numeric', month: 'short', day: 'numeric' })}</span>
                     </div>
                 </div>
                 

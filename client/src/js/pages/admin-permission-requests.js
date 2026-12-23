@@ -5,6 +5,7 @@
 import { adminService } from '../api/admin.service.js';
 import { escapeHtmlDeep } from '../utils/html.js';
 import { Loading } from '../components/loading.js';
+import { getLanguage } from '../i18n/translations.js';
 
 export async function renderPermissionRequestsPage() {
     const app = document.getElementById('app');
@@ -104,7 +105,7 @@ export async function renderPermissionRequestsPage() {
                     </div>
                     <div class="detail-item">
                         <span class="detail-label">Requested On</span>
-                        <span class="detail-value">${new Date(request.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</span>
+                        <span class="detail-value">${new Date(request.createdAt).toLocaleDateString(getLanguage() === 'hi' ? 'hi-IN' : 'en-IN', { year: 'numeric', month: 'short', day: 'numeric' })}</span>
                     </div>
                 </div>
                 

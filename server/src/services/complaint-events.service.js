@@ -1,3 +1,5 @@
+import logger from '../utils/logger.js';
+
 const ADMIN_ROOM = 'admin_notifications';
 
 const serializeId = value => value == null ? null : String(value);
@@ -30,7 +32,7 @@ function emitToAdmins(req, event, payload) {
         io.to(ADMIN_ROOM).emit(event, payload);
         return true;
     } catch (error) {
-        console.error(`Realtime ${event} delivery failed:`, error.message);
+        logger.error(`Realtime ${event} delivery failed`, { error: error.message });
         return false;
     }
 }
