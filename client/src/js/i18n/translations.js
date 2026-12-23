@@ -1,204 +1,449 @@
 /**
- * English copy catalog for Meri Shikayat.
- * Additional locales must not be exposed until every production workflow is translated.
+ * Bilingual (English & Hindi) copy catalog and runtime i18n utilities for Meri Shikayat.
+ * Both locales maintain 100% key parity (enforced by client/test/accessibility-contract.test.mjs).
  */
+
+export const SUPPORTED_LANGUAGES = ['en', 'hi'];
+const STORAGE_KEY = 'language';
 
 export const translations = {
-  en: {
-    // Navigation
-    'nav.home': 'Home',
-    'nav.features': 'Features',
-    'nav.about': 'About',
-    'nav.contact': 'Contact',
-    'nav.login': 'Login',
-    'nav.signup': 'Sign Up',
-    'nav.language': 'Language',
-    
-    // Hero Section
-    'hero.title': 'Voice Your Concerns, Drive Change',
-    'hero.subtitle': 'A transparent platform to register and track your complaints with government authorities',
-    'hero.cta.primary': 'Register Complaint',
-    'hero.cta.secondary': 'Learn More',
-    
-    // Trust Section
-    'trust.title': 'Trusted by Citizens Across India',
-    'trust.complaints.label': 'Complaints Registered',
-    'trust.resolved.label': 'Successfully Resolved',
-    'trust.users.label': 'Active Users',
-    
-    // How It Works
-    'how.title': 'How It Works',
-    'how.step1.title': 'Register Your Complaint',
-    'how.step1.desc': 'Submit your complaint through text, image, audio, or video',
-    'how.step2.title': 'Track Progress',
-    'how.step2.desc': 'Monitor the status of your complaint in real-time',
-    'how.step3.title': 'Get Resolution',
-    'how.step3.desc': 'Receive updates and resolution from authorities',
-    
-    // Features
-    'features.title': 'Powerful Features',
-    'features.multimodal.title': 'Multi-Modal Submission',
-    'features.multimodal.desc': 'Submit complaints via text, image, audio, or video',
-    'features.realtime.title': 'Real-Time Tracking',
-    'features.realtime.desc': 'Track your complaint status with live updates',
-    'features.secure.title': 'Secure & Private',
-    'features.secure.desc': 'Your data is encrypted and protected',
-    'features.transparent.title': 'Transparent Process',
-    'features.transparent.desc': 'Complete visibility into complaint handling',
-    
-    // Authorities Section
-    'authorities.title': 'Connected Authorities',
-    'authorities.subtitle': 'We work with government departments to ensure your complaints reach the right people',
-    'authorities.police': 'Police Department',
-    'authorities.municipal': 'Municipal Corporation',
-    'authorities.electricity': 'Electricity Board',
-    'authorities.water': 'Water Supply',
-    
-    // Impact Section
-    'impact.title': 'Community Impact',
-    'impact.recent': 'Recent Activities',
-    
-    // Testimonials
-    'testimonials.title': 'What Citizens Say',
-    
-    // Scope Section
-    'scope.title': 'Scope of Service',
-    'scope.yes.title': 'We Handle',
-    'scope.yes.1': 'Public infrastructure issues',
-    'scope.yes.2': 'Civic amenities complaints',
-    'scope.yes.3': 'Government service issues',
-    'scope.yes.4': 'Public safety concerns',
-    'scope.yes.5': 'Environmental violations',
-    'scope.no.title': 'We Don\'t Handle',
-    'scope.no.1': 'Private disputes',
-    'scope.no.2': 'Legal matters',
-    'scope.no.3': 'Medical emergencies',
-    'scope.no.4': 'Personal grievances',
-    'scope.emergency': 'For emergencies, call 112',
-    
-    // Footer
-    'footer.tagline': 'Empowering citizens to voice their concerns',
-    'footer.quick.title': 'Quick Links',
-    'footer.quick.home': 'Home',
-    'footer.quick.about': 'About Us',
-    'footer.quick.contact': 'Contact',
-    'footer.quick.faq': 'FAQ',
-    'footer.legal.title': 'Legal',
-    'footer.legal.privacy': 'Privacy Policy',
-    'footer.legal.terms': 'Terms of Service',
-    'footer.legal.disclaimer': 'Disclaimer',
-    'footer.contact.title': 'Contact Us',
-    'footer.contact.email': 'Email',
-    'footer.contact.phone': 'Phone',
-    'footer.copyright': '© 2024 Meri Shikayat. All rights reserved.',
-    
-    // Common
-    'common.loading': 'Loading...',
-    'common.error': 'Something went wrong',
-    'common.success': 'Success!',
-  },
-  
-  hi: {
-    // Navigation
-    'nav.home': 'होम',
-    'nav.features': 'विशेषताएं',
-    'nav.about': 'हमारे बारे में',
-    'nav.contact': 'संपर्क करें',
-    'nav.login': 'लॉगिन',
-    'nav.signup': 'साइन अप',
-    'nav.language': 'भाषा',
-    
-    // Hero Section
-    'hero.title': 'अपनी चिंताओं को आवाज़ दें, बदलाव लाएं',
-    'hero.subtitle': 'सरकारी अधिकारियों के साथ अपनी शिकायतें दर्ज करने और ट्रैक करने के लिए एक पारदर्शी मंच',
-    'hero.cta.primary': 'शिकायत दर्ज करें',
-    'hero.cta.secondary': 'और जानें',
-    
-    // Trust Section
-    'trust.title': 'पूरे भारत में नागरिकों द्वारा विश्वसनीय',
-    'trust.complaints.label': 'दर्ज शिकायतें',
-    'trust.resolved.label': 'सफलतापूर्वक हल',
-    'trust.users.label': 'सक्रिय उपयोगकर्ता',
-    
-    // How It Works
-    'how.title': 'यह कैसे काम करता है',
-    'how.step1.title': 'अपनी शिकायत दर्ज करें',
-    'how.step1.desc': 'टेक्स्ट, इमेज, ऑडियो या वीडियो के माध्यम से अपनी शिकायत सबमिट करें',
-    'how.step2.title': 'प्रगति ट्रैक करें',
-    'how.step2.desc': 'रियल-टाइम में अपनी शिकायत की स्थिति की निगरानी करें',
-    'how.step3.title': 'समाधान प्राप्त करें',
-    'how.step3.desc': 'अधिकारियों से अपडेट और समाधान प्राप्त करें',
-    
-    // Features
-    'features.title': 'शक्तिशाली विशेषताएं',
-    'features.multimodal.title': 'मल्टी-मोडल सबमिशन',
-    'features.multimodal.desc': 'टेक्स्ट, इमेज, ऑडियो या वीडियो के माध्यम से शिकायत दर्ज करें',
-    'features.realtime.title': 'रियल-टाइम ट्रैकिंग',
-    'features.realtime.desc': 'लाइव अपडेट के साथ अपनी शिकायत की स्थिति ट्रैक करें',
-    'features.secure.title': 'सुरक्षित और निजी',
-    'features.secure.desc': 'आपका डेटा एन्क्रिप्टेड और सुरक्षित है',
-    'features.transparent.title': 'पारदर्शी प्रक्रिया',
-    'features.transparent.desc': 'शिकायत प्रबंधन में पूर्ण दृश्यता',
-    
-    // Authorities Section
-    'authorities.title': 'जुड़े हुए अधिकारी',
-    'authorities.subtitle': 'हम सरकारी विभागों के साथ काम करते हैं ताकि आपकी शिकायतें सही लोगों तक पहुंचें',
-    'authorities.police': 'पुलिस विभाग',
-    'authorities.municipal': 'नगर निगम',
-    'authorities.electricity': 'बिजली बोर्ड',
-    'authorities.water': 'जल आपूर्ति',
-    
-    // Impact Section
-    'impact.title': 'सामुदायिक प्रभाव',
-    'impact.recent': 'हाल की गतिविधियां',
-    
-    // Testimonials
-    'testimonials.title': 'नागरिक क्या कहते हैं',
-    
-    // Scope Section
-    'scope.title': 'सेवा का दायरा',
-    'scope.yes.title': 'हम संभालते हैं',
-    'scope.yes.1': 'सार्वजनिक बुनियादी ढांचे के मुद्दे',
-    'scope.yes.2': 'नागरिक सुविधाओं की शिकायतें',
-    'scope.yes.3': 'सरकारी सेवा के मुद्दे',
-    'scope.yes.4': 'सार्वजनिक सुरक्षा चिंताएं',
-    'scope.yes.5': 'पर्यावरण उल्लंघन',
-    'scope.no.title': 'हम नहीं संभालते',
-    'scope.no.1': 'निजी विवाद',
-    'scope.no.2': 'कानूनी मामले',
-    'scope.no.3': 'चिकित्सा आपातकाल',
-    'scope.no.4': 'व्यक्तिगत शिकायतें',
-    'scope.emergency': 'आपातकाल के लिए, 112 पर कॉल करें',
-    
-    // Footer
-    'footer.tagline': 'नागरिकों को अपनी चिंताओं को आवाज़ देने के लिए सशक्त बनाना',
-    'footer.quick.title': 'त्वरित लिंक',
-    'footer.quick.home': 'होम',
-    'footer.quick.about': 'हमारे बारे में',
-    'footer.quick.contact': 'संपर्क करें',
-    'footer.quick.faq': 'अक्सर पूछे जाने वाले प्रश्न',
-    'footer.legal.title': 'कानूनी',
-    'footer.legal.privacy': 'गोपनीयता नीति',
-    'footer.legal.terms': 'सेवा की शर्तें',
-    'footer.legal.disclaimer': 'अस्वीकरण',
-    'footer.contact.title': 'संपर्क करें',
-    'footer.contact.email': 'ईमेल',
-    'footer.contact.phone': 'फोन',
-    'footer.copyright': '© 2024 मेरी शिकायत। सर्वाधिकार सुरक्षित।',
-    
-    // Common
-    'common.loading': 'लोड हो रहा है...',
-    'common.error': 'कुछ गलत हो गया',
-    'common.success': 'सफलता!',
-  }
+    en: {
+        // Brand & Navigation
+        'brand.tagline': 'Your Voice, Our Priority',
+        'nav.home': 'Home',
+        'nav.features': 'Features',
+        'nav.howItWorks': 'How It Works',
+        'nav.authorities': 'Authorities',
+        'nav.about': 'About',
+        'nav.faq': 'FAQ',
+        'nav.help': 'Help Center',
+        'nav.contact': 'Contact',
+        'nav.login': 'Login',
+        'nav.signup': 'Sign Up',
+        'nav.dashboard': 'Dashboard',
+        'nav.submitComplaint': 'Submit Complaint',
+        'nav.community': 'Community',
+        'nav.profile': 'Profile',
+        'nav.language': 'Language',
+        'nav.openMenu': 'Open navigation menu',
+
+        // Bottom Navigation
+        'bottomNav.aria': 'Primary mobile navigation',
+        'bottomNav.home': 'Home',
+        'bottomNav.dashboard': 'Dashboard',
+        'bottomNav.fileComplaint': 'File complaint',
+        'bottomNav.community': 'Community',
+        'bottomNav.profile': 'Profile',
+
+        // Hero Section
+        'hero.eyebrow': 'Transparent Civic Grievance Platform',
+        'hero.title': 'Voice Your Concerns, Drive Change',
+        'hero.subtitle': 'A transparent platform to register and track your complaints with government authorities',
+        'hero.cta.primary': 'Register Complaint',
+        'hero.cta.secondary': 'Learn More',
+
+        // Trust Section
+        'trust.title': 'Trusted by Citizens Across India',
+        'trust.complaints.label': 'Complaints Registered',
+        'trust.complaints.desc': 'Filed by citizens',
+        'trust.resolved.label': 'Successfully Resolved',
+        'trust.resolved.desc': 'Verified resolutions',
+        'trust.resolution.label': 'Days Avg. Resolution Time',
+        'trust.resolution.desc': 'Quick response',
+        'trust.users.label': 'Active Users',
+
+        // How It Works
+        'how.title': 'How It Works',
+        'how.step1.title': 'Register Your Complaint',
+        'how.step1.desc': 'Submit your complaint through text, image, audio, or video',
+        'how.step2.title': 'Track Progress',
+        'how.step2.desc': 'Monitor the status of your complaint in real-time',
+        'how.step3.title': 'Get Resolution',
+        'how.step3.desc': 'Receive updates and resolution from authorities',
+
+        // Features
+        'features.title': 'Powerful Features',
+        'features.new': 'NEW',
+        'features.multimodal.title': 'Multi-Modal Submission',
+        'features.multimodal.desc': 'Submit complaints via text, image, audio, or video',
+        'features.realtime.title': 'Real-Time Tracking',
+        'features.realtime.desc': 'Track your complaint status with live updates',
+        'features.ai.title': 'AI/ML Powered',
+        'features.ai.desc': 'Smart categorization and prioritization to route complaints faster',
+        'features.gamification.title': 'Civic Impact Score',
+        'features.gamification.desc': 'Earn badges, impact scores, and achievements for participation',
+        'features.secure.title': 'Secure & Private',
+        'features.secure.desc': 'Your data is encrypted and protected',
+        'features.social.title': 'Community Engagement',
+        'features.social.desc': 'Comment, hype, and share resolved stories with your neighbourhood',
+        'features.transparent.title': 'Transparent Process',
+        'features.transparent.desc': 'Complete visibility into complaint handling',
+
+        // Authorities Section
+        'authorities.title': 'Connected Authorities',
+        'authorities.subtitle': 'We work with government departments to ensure your complaints reach the right people',
+        'authorities.police': 'Police Department',
+        'authorities.municipal': 'Municipal Corporation',
+        'authorities.electricity': 'Electricity Board',
+        'authorities.water': 'Water Supply',
+        'authorities.more': 'View All Departments',
+
+        // Impact & Testimonials
+        'impact.title': 'Community Impact',
+        'impact.recent': 'Recent Activities',
+        'impact.empty': 'Verified aggregate impact is shown above. Sign in to view published resolved stories.',
+        'testimonials.title': 'What Citizens Say',
+        'testimonials.empty': 'No verified citizen testimonials have been published yet.',
+
+        // Scope Section
+        'scope.title': 'Scope of Service',
+        'scope.yes.title': 'We Handle',
+        'scope.yes.1': 'Public infrastructure issues',
+        'scope.yes.2': 'Civic amenities complaints',
+        'scope.yes.3': 'Government service issues',
+        'scope.yes.4': 'Public safety concerns',
+        'scope.yes.5': 'Environmental violations',
+        'scope.no.title': 'We Don\'t Handle',
+        'scope.no.1': 'Private disputes',
+        'scope.no.2': 'Legal matters',
+        'scope.no.3': 'Medical emergencies',
+        'scope.no.4': 'Personal grievances',
+        'scope.emergency': 'For emergencies, call 112',
+
+        // Footer
+        'footer.tagline': 'Empowering citizens to voice their concerns',
+        'footer.about.title': 'About Us',
+        'footer.about.desc': 'Meri Shikayat is a citizen-centric platform connecting people directly with government authorities. We believe in transparency, accountability, and quick resolution.',
+        'footer.quick.title': 'Quick Links',
+        'footer.quick.home': 'Home',
+        'footer.quick.about': 'About Us',
+        'footer.quick.howItWorks': 'How It Works',
+        'footer.quick.stories': 'Success Stories',
+        'footer.quick.contact': 'Contact',
+        'footer.quick.faq': 'FAQ',
+        'footer.legal.title': 'Legal',
+        'footer.legal.privacy': 'Privacy Policy',
+        'footer.legal.terms': 'Terms of Service',
+        'footer.legal.disclaimer': 'Disclaimer',
+        'footer.legal.guidelines': 'Community Guidelines',
+        'footer.contact.title': 'Contact Us',
+        'footer.contact.page': 'Contact Page',
+        'footer.contact.help': 'Help Center',
+        'footer.contact.email': 'Email',
+        'footer.contact.phone': 'Phone',
+        'footer.social.title': 'Social Media',
+        'footer.social.viewAll': 'View All Feeds',
+        'footer.copyright': '© 2026 Meri Shikayat. All rights reserved.',
+
+        // Auth & Login
+        'auth.backHome': '← Back to Home',
+        'auth.backLogin': '← Back to Login',
+        'auth.back': '← Back',
+        'login.welcome': 'Welcome Back!',
+        'login.chooseRole': 'Choose your account type to login',
+        'login.changeRole': '← Change Account Type',
+        'login.title': 'Login',
+        'login.subtitle': 'Enter your credentials to continue',
+        'login.identifier': 'Email or Phone Number',
+        'login.identifierPlaceholder': 'yourname@example.com or 9876543210',
+        'login.identifierHint': 'Example: rahul@gmail.com or 9876543210',
+        'login.password': 'Password',
+        'login.passwordPlaceholder': 'Enter your password',
+        'login.rememberMe': 'Remember me',
+        'login.forgotPassword': 'Forgot Password?',
+        'login.submit': 'Login to Your Account',
+        'login.noAccount': 'Don\'t have an account?',
+        'login.registerLink': 'Register here',
+        'login.roleNote': 'Select your account type to access the appropriate dashboard and features.',
+        'login.role.citizen': 'General User',
+        'login.role.citizenDesc': 'Login to file and track your complaints',
+        'login.role.admin': 'Admin',
+        'login.role.adminDesc': 'Access admin dashboard and manage complaints',
+        'login.role.contractor': 'Contractor',
+        'login.role.contractorDesc': 'Access assigned jobs and update progress',
+        'login.role.superAdmin': 'Super Admin',
+        'login.role.superAdminDesc': 'Full system access and control',
+
+        // Forgot Password
+        'forgot.title': 'Reset Your Password',
+        'forgot.subtitle': 'Enter your email or phone number to receive a verification code',
+        'forgot.hint': 'We\'ll send a 6-digit OTP to reset your password',
+        'forgot.send': 'Send Reset Code',
+        'forgot.sending': 'Sending...',
+        'forgot.remember': 'Remember your password?',
+        'forgot.verifyTitle': 'Verify OTP',
+        'forgot.verifyBtn': 'Verify OTP',
+        'forgot.verifying': 'Verifying...',
+        'forgot.resend': 'Resend OTP',
+        'forgot.resetBtn': 'Reset Password',
+        'forgot.resetting': 'Resetting...',
+
+        // Common
+        'common.loading': 'Loading...',
+        'common.error': 'Something went wrong',
+        'common.success': 'Success!',
+        'common.unavailable': 'Unavailable',
+        'common.retry': 'Try Again',
+        'common.cancel': 'Cancel',
+        'common.close': 'Close',
+        'common.save': 'Save'
+    },
+
+    hi: {
+        // Brand & Navigation
+        'brand.tagline': 'आपकी आवाज़, हमारी प्राथमिकता',
+        'nav.home': 'होम',
+        'nav.features': 'विशेषताएं',
+        'nav.howItWorks': 'यह कैसे काम करता है',
+        'nav.authorities': 'विभाग',
+        'nav.about': 'हमारे बारे में',
+        'nav.faq': 'अक्सर पूछे जाने वाले प्रश्न',
+        'nav.help': 'सहायता केंद्र',
+        'nav.contact': 'संपर्क करें',
+        'nav.login': 'लॉगिन',
+        'nav.signup': 'साइन अप',
+        'nav.dashboard': 'डैशबोर्ड',
+        'nav.submitComplaint': 'शिकायत दर्ज करें',
+        'nav.community': 'समुदाय',
+        'nav.profile': 'प्रोफ़ाइल',
+        'nav.language': 'भाषा',
+        'nav.openMenu': 'नेविगेशन मेनू खोलें',
+
+        // Bottom Navigation
+        'bottomNav.aria': 'मुख्य मोबाइल नेविगेशन',
+        'bottomNav.home': 'होम',
+        'bottomNav.dashboard': 'डैशबोर्ड',
+        'bottomNav.fileComplaint': 'शिकायत दर्ज करें',
+        'bottomNav.community': 'समुदाय',
+        'bottomNav.profile': 'प्रोफ़ाइल',
+
+        // Hero Section
+        'hero.eyebrow': 'पारदर्शी नागरिक शिकायत निवारण मंच',
+        'hero.title': 'अपनी चिंताओं को आवाज़ दें, बदलाव लाएं',
+        'hero.subtitle': 'सरकारी अधिकारियों के साथ अपनी शिकायतें दर्ज करने और ट्रैक करने के लिए एक पारदर्शी मंच',
+        'hero.cta.primary': 'शिकायत दर्ज करें',
+        'hero.cta.secondary': 'और जानें',
+
+        // Trust Section
+        'trust.title': 'पूरे भारत में नागरिकों द्वारा विश्वसनीय',
+        'trust.complaints.label': 'दर्ज शिकायतें',
+        'trust.complaints.desc': 'नागरिकों द्वारा दर्ज',
+        'trust.resolved.label': 'सफलतापूर्वक हल',
+        'trust.resolved.desc': 'सत्यापित समाधान',
+        'trust.resolution.label': 'दिन औसत समाधान समय',
+        'trust.resolution.desc': 'तेज़ प्रतिक्रिया',
+        'trust.users.label': 'सक्रिय उपयोगकर्ता',
+
+        // How It Works
+        'how.title': 'यह कैसे काम करता है',
+        'how.step1.title': 'अपनी शिकायत दर्ज करें',
+        'how.step1.desc': 'टेक्स्ट, इमेज, ऑडियो या वीडियो के माध्यम से अपनी शिकायत सबमिट करें',
+        'how.step2.title': 'प्रगति ट्रैक करें',
+        'how.step2.desc': 'रियल-टाइम में अपनी शिकायत की स्थिति की निगरानी करें',
+        'how.step3.title': 'समाधान प्राप्त करें',
+        'how.step3.desc': 'अधिकारियों से अपडेट और समाधान प्राप्त करें',
+
+        // Features
+        'features.title': 'शक्तिशाली विशेषताएं',
+        'features.new': 'नया',
+        'features.multimodal.title': 'मल्टी-मोडल सबमिशन',
+        'features.multimodal.desc': 'टेक्स्ट, इमेज, ऑडियो या वीडियो के माध्यम से शिकायत दर्ज करें',
+        'features.realtime.title': 'रियल-टाइम ट्रैकिंग',
+        'features.realtime.desc': 'लाइव अपडेट के साथ अपनी शिकायत की स्थिति ट्रैक करें',
+        'features.ai.title': 'AI/ML संचालित',
+        'features.ai.desc': 'शिकायतों को तेजी से सही विभाग तक पहुंचाने के लिए स्मार्ट श्रेणीकरण',
+        'features.gamification.title': 'नागरिक प्रभाव स्कोर',
+        'features.gamification.desc': 'सहभागिता के लिए बैज, प्रभाव स्कोर और उपलब्धियां पाएं',
+        'features.secure.title': 'सुरक्षित और निजी',
+        'features.secure.desc': 'आपका डेटा एन्क्रिप्टेड और सुरक्षित है',
+        'features.social.title': 'सामुदायिक जुड़ाव',
+        'features.social.desc': 'हल की गई कहानियों पर टिप्पणी करें, समर्थन दें और साझा करें',
+        'features.transparent.title': 'पारदर्शी प्रक्रिया',
+        'features.transparent.desc': 'शिकायत प्रबंधन में पूर्ण दृश्यता',
+
+        // Authorities Section
+        'authorities.title': 'जुड़े हुए विभाग',
+        'authorities.subtitle': 'हम सरकारी विभागों के साथ काम करते हैं ताकि आपकी शिकायतें सही लोगों तक पहुंचें',
+        'authorities.police': 'पुलिस विभाग',
+        'authorities.municipal': 'नगर निगम',
+        'authorities.electricity': 'बिजली बोर्ड',
+        'authorities.water': 'जल आपूर्ति',
+        'authorities.more': 'सभी विभाग देखें',
+
+        // Impact & Testimonials
+        'impact.title': 'सामुदायिक प्रभाव',
+        'impact.recent': 'हाल की गतिविधियां',
+        'impact.empty': 'सत्यापित प्रभाव आंकड़े ऊपर दिखाए गए हैं। प्रकाशित कहानियां देखने के लिए लॉगिन करें।',
+        'testimonials.title': 'नागरिक क्या कहते हैं',
+        'testimonials.empty': 'अभी तक कोई सत्यापित नागरिक प्रशंसापत्र प्रकाशित नहीं हुआ है।',
+
+        // Scope Section
+        'scope.title': 'सेवा का दायरा',
+        'scope.yes.title': 'हम संभालते हैं',
+        'scope.yes.1': 'सार्वजनिक बुनियादी ढांचे के मुद्दे',
+        'scope.yes.2': 'नागरिक सुविधाओं की शिकायतें',
+        'scope.yes.3': 'सरकारी सेवा के मुद्दे',
+        'scope.yes.4': 'सार्वजनिक सुरक्षा चिंताएं',
+        'scope.yes.5': 'पर्यावरण उल्लंघन',
+        'scope.no.title': 'हम नहीं संभालते',
+        'scope.no.1': 'निजी विवाद',
+        'scope.no.2': 'कानूनी मामले',
+        'scope.no.3': 'चिकित्सा आपातकाल',
+        'scope.no.4': 'व्यक्तिगत शिकायतें',
+        'scope.emergency': 'आपातकाल के लिए, 112 पर कॉल करें',
+
+        // Footer
+        'footer.tagline': 'नागरिकों को अपनी चिंताओं को आवाज़ देने के लिए सशक्त बनाना',
+        'footer.about.title': 'हमारे बारे में',
+        'footer.about.desc': 'मेरी शिकायत एक नागरिक-केंद्रित मंच है जो नागरिकों को सरकारी अधिकारियों के साथ सीधे जोड़ता है। हम पारदर्शिता, जवाबदेही और तेज़ समाधान में विश्वास करते हैं।',
+        'footer.quick.title': 'त्वरित लिंक',
+        'footer.quick.home': 'होम',
+        'footer.quick.about': 'हमारे बारे में',
+        'footer.quick.howItWorks': 'यह कैसे काम करता है',
+        'footer.quick.stories': 'सफलता की कहानियां',
+        'footer.quick.contact': 'संपर्क करें',
+        'footer.quick.faq': 'अक्सर पूछे जाने वाले प्रश्न',
+        'footer.legal.title': 'कानूनी',
+        'footer.legal.privacy': 'गोपनीयता नीति',
+        'footer.legal.terms': 'सेवा की शर्तें',
+        'footer.legal.disclaimer': 'अस्वीकरण',
+        'footer.legal.guidelines': 'सामुदायिक दिशानिर्देश',
+        'footer.contact.title': 'संपर्क करें',
+        'footer.contact.page': 'संपर्क पृष्ठ',
+        'footer.contact.help': 'सहायता केंद्र',
+        'footer.contact.email': 'ईमेल',
+        'footer.contact.phone': 'फोन',
+        'footer.social.title': 'सोशल मीडिया',
+        'footer.social.viewAll': 'सभी फीड देखें',
+        'footer.copyright': '© 2026 मेरी शिकायत। सर्वाधिकार सुरक्षित।',
+
+        // Auth & Login
+        'auth.backHome': '← होम पर वापस जाएं',
+        'auth.backLogin': '← लॉगिन पर वापस जाएं',
+        'auth.back': '← वापस',
+        'login.welcome': 'वापसी पर स्वागत है!',
+        'login.chooseRole': 'लॉगिन करने के लिए अपना खाता प्रकार चुनें',
+        'login.changeRole': '← खाता प्रकार बदलें',
+        'login.title': 'लॉगिन',
+        'login.subtitle': 'जारी रखने के लिए अपना विवरण दर्ज करें',
+        'login.identifier': 'ईमेल या फोन नंबर',
+        'login.identifierPlaceholder': 'yourname@example.com या 9876543210',
+        'login.identifierHint': 'उदाहरण: rahul@gmail.com या 9876543210',
+        'login.password': 'पासवर्ड',
+        'login.passwordPlaceholder': 'अपना पासवर्ड दर्ज करें',
+        'login.rememberMe': 'मुझे याद रखें',
+        'login.forgotPassword': 'पासवर्ड भूल गए?',
+        'login.submit': 'लॉगिन करें',
+        'login.noAccount': 'खाता नहीं है?',
+        'login.registerLink': 'यहां पंजीकरण करें',
+        'login.roleNote': 'सही डैशबोर्ड और सुविधाओं के लिए अपना खाता प्रकार चुनें।',
+        'login.role.citizen': 'सामान्य उपयोगकर्ता',
+        'login.role.citizenDesc': 'शिकायत दर्ज करने और ट्रैक करने के लिए लॉगिन करें',
+        'login.role.admin': 'एडमिन',
+        'login.role.adminDesc': 'एडमिन डैशबोर्ड खोलें और शिकायतें प्रबंधित करें',
+        'login.role.contractor': 'ठेकेदार',
+        'login.role.contractorDesc': 'सौंपे गए कार्य देखें और प्रगति अपडेट करें',
+        'login.role.superAdmin': 'सुपर एडमिन',
+        'login.role.superAdminDesc': 'पूर्ण सिस्टम नियंत्रण और प्रबंधन',
+
+        // Forgot Password
+        'forgot.title': 'अपना पासवर्ड रीसेट करें',
+        'forgot.subtitle': 'सत्यापन कोड प्राप्त करने के लिए अपना ईमेल या फोन नंबर दर्ज करें',
+        'forgot.hint': 'हम पासवर्ड रीसेट करने के लिए 6 अंकों का OTP भेजेंगे',
+        'forgot.send': 'रीसेट कोड भेजें',
+        'forgot.sending': 'भेजा जा रहा है...',
+        'forgot.remember': 'पासवर्ड याद है?',
+        'forgot.verifyTitle': 'OTP सत्यापित करें',
+        'forgot.verifyBtn': 'OTP सत्यापित करें',
+        'forgot.verifying': 'सत्यापित किया जा रहा है...',
+        'forgot.resend': 'OTP पुनः भेजें',
+        'forgot.resetBtn': 'पासवर्ड रीसेट करें',
+        'forgot.resetting': 'रीसेट हो रहा है...',
+
+        // Common
+        'common.loading': 'लोड हो रहा है...',
+        'common.error': 'कुछ गलत हो गया',
+        'common.success': 'सफलता!',
+        'common.unavailable': 'उपलब्ध नहीं',
+        'common.retry': 'पुनः प्रयास करें',
+        'common.cancel': 'रद्द करें',
+        'common.close': 'बंद करें',
+        'common.save': 'सहेजें'
+    }
 };
 
-/**
- * Get translation for a key
- * @param {string} key - Translation key (e.g., 'hero.title')
- * @param {string} lang - Internal catalog code; production currently passes 'en'
- * @returns {string} Translated text
- */
-export function t(key, lang = 'en') {
-  return translations[lang]?.[key] || translations.en[key] || key;
+export function getLanguage() {
+    try {
+        const stored = globalThis.localStorage?.getItem(STORAGE_KEY);
+        if (stored && SUPPORTED_LANGUAGES.includes(stored)) return stored;
+    } catch {
+        // Storage may be unavailable in restricted browsing contexts.
+    }
+    return 'en';
+}
+
+export function setLanguage(lang) {
+    const next = SUPPORTED_LANGUAGES.includes(lang) ? lang : 'en';
+    try {
+        globalThis.localStorage?.setItem(STORAGE_KEY, next);
+    } catch {
+        // Storage may be unavailable in restricted browsing contexts.
+    }
+    if (globalThis.document?.documentElement) {
+        globalThis.document.documentElement.lang = next;
+    }
+    globalThis.window?.dispatchEvent?.(new CustomEvent('languagechange', { detail: { lang: next } }));
+    return next;
+}
+
+export function initLanguage() {
+    const lang = getLanguage();
+    if (globalThis.document?.documentElement) {
+        globalThis.document.documentElement.lang = lang;
+    }
+    return lang;
+}
+
+export function toggleLanguage() {
+    return setLanguage(getLanguage() === 'en' ? 'hi' : 'en');
+}
+
+export function t(key, lang = getLanguage()) {
+    return translations[lang]?.[key] || translations.en[key] || key;
+}
+
+export function applyTranslations(root = globalThis.document, lang = getLanguage()) {
+    if (!root?.querySelectorAll) return;
+    root.querySelectorAll('[data-i18n]').forEach((el) => {
+        el.textContent = t(el.getAttribute('data-i18n'), lang);
+    });
+    root.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder'), lang));
+    });
+    root.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+        el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'), lang));
+    });
+}
+
+export function renderLanguageSwitcher(lang = getLanguage(), variant = 'dark') {
+    const variantClass = variant === 'light' ? ' lang-switcher--light' : '';
+    return `
+        <div class="lang-switcher${variantClass}" role="group" aria-label="${t('nav.language', lang)}">
+            <button type="button" class="lang-btn${lang === 'en' ? ' active' : ''}" data-lang="en" aria-pressed="${lang === 'en'}">EN</button>
+            <button type="button" class="lang-btn${lang === 'hi' ? ' active' : ''}" data-lang="hi" lang="hi" aria-pressed="${lang === 'hi'}">हिंदी</button>
+        </div>
+    `;
+}
+
+export function bindLanguageSwitcher(root = globalThis.document, lifecycle) {
+    if (!root?.querySelectorAll) return;
+    const options = lifecycle?.signal ? { signal: lifecycle.signal } : undefined;
+    root.querySelectorAll('.lang-btn[data-lang]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const target = button.getAttribute('data-lang');
+            if (target && target !== getLanguage()) {
+                setLanguage(target);
+            }
+        }, options);
+    });
 }

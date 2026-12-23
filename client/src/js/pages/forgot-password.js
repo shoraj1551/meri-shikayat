@@ -1,53 +1,58 @@
 import { authService } from '../api/auth.service.js';
 import { escapeHtml } from '../utils/html.js';
+import { t, getLanguage, renderLanguageSwitcher, bindLanguageSwitcher } from '../i18n/translations.js';
 
-export function renderForgotPasswordPage() {
+export function renderForgotPasswordPage(_params, lifecycle) {
     const app = document.getElementById('app');
+    const lang = getLanguage();
 
     app.innerHTML = `
         <div class="auth-page">
             <div class="auth-container">
                 <div class="auth-card">
                     <div class="auth-header-actions">
-                        <a href="/login" class="auth-back-link">← Back to Login</a>
+                        <a href="/login" class="auth-back-link" data-i18n="auth.backLogin">${t('auth.backLogin', lang)}</a>
+                        ${renderLanguageSwitcher(lang, 'light')}
                     </div>
-                    <h2 class="auth-title">Reset Your Password</h2>
-                    <p class="auth-subtitle">Enter your email or phone number to receive a verification code</p>
+                    <h2 class="auth-title" data-i18n="forgot.title">${t('forgot.title', lang)}</h2>
+                    <p class="auth-subtitle" data-i18n="forgot.subtitle">${t('forgot.subtitle', lang)}</p>
 
                     <form id="forgotPasswordForm" class="auth-form" autocomplete="on">
                         <div class="form-group">
-                            <label for="identifier">Email or Phone Number</label>
+                            <label for="identifier" data-i18n="login.identifier">${t('login.identifier', lang)}</label>
                             <input
                                 type="text"
                                 id="identifier"
                                 name="identifier"
                                 class="form-input"
-                                placeholder="your@email.com or 10-digit phone"
+                                placeholder="${t('login.identifierPlaceholder', lang)}"
                                 autocomplete="username"
                                 required
                             />
-                            <small class="form-hint">We'll send a 6-digit OTP to reset your password</small>
+                            <small class="form-hint" data-i18n="forgot.hint">${t('forgot.hint', lang)}</small>
                         </div>
 
                         <div id="errorMessage" class="error-message" style="display: none;"></div>
                         <div id="successMessage" class="success-message" style="display: none;"></div>
 
                         <button type="submit" class="btn btn-primary btn-block" id="resetBtn">
-                            <span class="btn-text">Send Reset Code</span>
+                            <span class="btn-text" data-i18n="forgot.send">${t('forgot.send', lang)}</span>
                             <span class="btn-loader" style="display: none;">
-                                <span class="spinner"></span> Sending...
+                                <span class="spinner"></span> ${t('forgot.sending', lang)}
                             </span>
                         </button>
                     </form>
 
                     <p class="auth-footer">
-                        Remember your password?
-                        <a href="/login" class="auth-link">Login here</a>
+                        <span data-i18n="forgot.remember">${t('forgot.remember', lang)}</span>
+                        <a href="/login" class="auth-link" data-i18n="nav.login">${t('nav.login', lang)}</a>
                     </p>
                 </div>
             </div>
         </div>
     `;
+
+    bindLanguageSwitcher(app, lifecycle);
 
     const form = document.getElementById('forgotPasswordForm');
     const resetBtn = document.getElementById('resetBtn');

@@ -10,7 +10,13 @@
 .home-page section {
     opacity: 0;
     transform: translateY(20px);
-    animation: fadeInUp 0.6s ease-out forwards;
+    animation: fadeInUp 0.5s ease-out forwards;
+}
+
+.home-page section.enhanced-hero {
+    opacity: 1;
+    transform: none;
+    animation: none;
 }
 
 .home-page section:nth-child(1) {

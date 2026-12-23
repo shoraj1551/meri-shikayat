@@ -1,11 +1,13 @@
 import { authService } from '../api/auth.service.js';
 import FormValidator from '../utils/form-validator.js';
 import { Loading } from '../components/loading.js';
+import { t, getLanguage, renderLanguageSwitcher, bindLanguageSwitcher } from '../i18n/translations.js';
 
 let selectedRole = null;
 
-export function renderLoginPage() {
+export function renderLoginPage(_params, lifecycle) {
     const app = document.getElementById('app');
+    const lang = getLanguage();
 
     app.innerHTML = `
         <div class="auth-page multi-role-register">
@@ -13,19 +15,20 @@ export function renderLoginPage() {
                 <!-- Role Selection Step -->
                 <div class="auth-card" id="roleSelectionStep">
                     <div class="auth-header-actions">
-                        <a href="/" class="auth-back-link">← Back to Home</a>
+                        <a href="/" class="auth-back-link" data-i18n="auth.backHome">${t('auth.backHome', lang)}</a>
+                        ${renderLanguageSwitcher(lang, 'light')}
                     </div>
                     
                     <div class="role-selector-container">
-                        <h2 class="role-selector-title">Welcome Back!</h2>
-                        <p class="role-selector-subtitle">Choose your account type to login</p>
+                        <h2 class="role-selector-title" data-i18n="login.welcome">${t('login.welcome', lang)}</h2>
+                        <p class="role-selector-subtitle" data-i18n="login.chooseRole">${t('login.chooseRole', lang)}</p>
                         
                         <div class="role-cards-grid">
                             <!-- General User Card -->
                             <div class="role-card" data-role="general_user">
                                 <div class="role-card-icon">👤</div>
-                                <h3 class="role-card-title">General User</h3>
-                                <p class="role-card-description">Login to file and track your complaints</p>
+                                <h3 class="role-card-title" data-i18n="login.role.citizen">${t('login.role.citizen', lang)}</h3>
+                                <p class="role-card-description" data-i18n="login.role.citizenDesc">${t('login.role.citizenDesc', lang)}</p>
                                 <ul class="role-card-features">
                                     <li>✓ File complaints</li>
                                     <li>✓ Track status</li>
@@ -37,8 +40,8 @@ export function renderLoginPage() {
                             <!-- Admin Card -->
                             <div class="role-card" data-role="admin">
                                 <div class="role-card-icon">🛡️</div>
-                                <h3 class="role-card-title">Admin</h3>
-                                <p class="role-card-description">Access admin dashboard and manage complaints</p>
+                                <h3 class="role-card-title" data-i18n="login.role.admin">${t('login.role.admin', lang)}</h3>
+                                <p class="role-card-description" data-i18n="login.role.adminDesc">${t('login.role.adminDesc', lang)}</p>
                                 <ul class="role-card-features">
                                     <li>✓ Manage complaints</li>
                                     <li>✓ Assign tasks</li>
@@ -50,8 +53,8 @@ export function renderLoginPage() {
                             <!-- Contractor Card -->
                             <div class="role-card" data-role="contractor">
                                 <div class="role-card-icon">🏗️</div>
-                                <h3 class="role-card-title">Contractor</h3>
-                                <p class="role-card-description">Access assigned jobs and update progress</p>
+                                <h3 class="role-card-title" data-i18n="login.role.contractor">${t('login.role.contractor', lang)}</h3>
+                                <p class="role-card-description" data-i18n="login.role.contractorDesc">${t('login.role.contractorDesc', lang)}</p>
                                 <ul class="role-card-features">
                                     <li>✓ View assignments</li>
                                     <li>✓ Update progress</li>
@@ -63,8 +66,8 @@ export function renderLoginPage() {
                             <!-- Super Admin Card -->
                             <div class="role-card super-admin-card" data-role="super_admin">
                                 <div class="role-card-icon">⭐</div>
-                                <h3 class="role-card-title">Super Admin</h3>
-                                <p class="role-card-description">Full system access and control</p>
+                                <h3 class="role-card-title" data-i18n="login.role.superAdmin">${t('login.role.superAdmin', lang)}</h3>
+                                <p class="role-card-description" data-i18n="login.role.superAdminDesc">${t('login.role.superAdminDesc', lang)}</p>
                                 <ul class="role-card-features">
                                     <li>✓ Full access</li>
                                     <li>✓ System settings</li>
@@ -76,32 +79,33 @@ export function renderLoginPage() {
 
                         <div class="role-selector-note">
                             <span class="note-icon">ℹ️</span>
-                            <span><strong>Note:</strong> Select your account type to access the appropriate dashboard and features.</span>
+                            <span data-i18n="login.roleNote">${t('login.roleNote', lang)}</span>
                         </div>
                     </div>
 
                     <p class="auth-footer">
-                        Don't have an account? 
-                        <a href="/register" class="auth-link">Register here</a>
+                        <span data-i18n="login.noAccount">${t('login.noAccount', lang)}</span>
+                        <a href="/register" class="auth-link" data-i18n="login.registerLink">${t('login.registerLink', lang)}</a>
                     </p>
                 </div>
 
                 <!-- Login Form Step (Hidden Initially) -->
                 <div class="auth-card" id="loginFormStep" style="display: none;">
                     <div class="auth-header-actions">
-                        <button class="auth-back-link" id="backToRoleSelection">← Change Account Type</button>
+                        <button class="auth-back-link" id="backToRoleSelection" data-i18n="login.changeRole">${t('login.changeRole', lang)}</button>
+                        ${renderLanguageSwitcher(lang, 'light')}
                     </div>
                     
                     <div class="auth-header">
                         <div class="selected-role-badge" id="selectedRoleBadge"></div>
-                        <h2 class="auth-title" id="loginTitle">Login</h2>
-                        <p class="auth-subtitle" id="loginSubtitle">Enter your credentials to continue</p>
+                        <h2 class="auth-title" id="loginTitle" data-i18n="login.title">${t('login.title', lang)}</h2>
+                        <p class="auth-subtitle" id="loginSubtitle" data-i18n="login.subtitle">${t('login.subtitle', lang)}</p>
                     </div>
 
                     <form id="loginForm" class="auth-form" autocomplete="on">
                         <div class="form-group">
                             <label for="identifier">
-                                Email or Phone Number *
+                                <span data-i18n="login.identifier">${t('login.identifier', lang)}</span> *
                                 <span class="tooltip-trigger" data-tooltip="Enter the email or phone number you used to register" data-tooltip-position="top">?</span>
                             </label>
                             <div class="input-wrapper">
@@ -111,7 +115,7 @@ export function renderLoginPage() {
                                     id="identifier" 
                                     name="identifier" 
                                     class="form-input" 
-                                    placeholder="yourname@example.com or 9876543210"
+                                    placeholder="${t('login.identifierPlaceholder', lang)}"
                                     autocomplete="username"
                                     required
                                 />
@@ -119,14 +123,14 @@ export function renderLoginPage() {
                             </div>
                             <small class="form-hint-enhanced">
                                 <span class="hint-icon">💡</span>
-                                <span><strong>Example:</strong> rahul@gmail.com or 9876543210</span>
+                                <span data-i18n="login.identifierHint">${t('login.identifierHint', lang)}</span>
                             </small>
                             <div class="field-error" role="alert"></div>
                         </div>
 
                         <div class="form-group">
                             <label for="password">
-                                Password *
+                                <span data-i18n="login.password">${t('login.password', lang)}</span> *
                                 <span class="tooltip-trigger" data-tooltip="Enter your account password" data-tooltip-position="top">?</span>
                             </label>
                             <div class="input-wrapper">
@@ -136,7 +140,7 @@ export function renderLoginPage() {
                                     id="password" 
                                     name="password" 
                                     class="form-input" 
-                                    placeholder="Enter your password"
+                                    placeholder="${t('login.passwordPlaceholder', lang)}"
                                     autocomplete="current-password"
                                     required
                                 />
@@ -150,22 +154,22 @@ export function renderLoginPage() {
                         <div class="form-row" style="justify-content: space-between; align-items: center; margin-bottom: var(--spacing-lg);">
                             <label class="checkbox-label">
                                 <input type="checkbox" id="rememberMe" name="rememberMe">
-                                <span>Remember me</span>
+                                <span data-i18n="login.rememberMe">${t('login.rememberMe', lang)}</span>
                                 <span class="tooltip-trigger" data-tooltip="Stay logged in on this device" data-tooltip-position="top" style="margin-left: 0.25rem;">?</span>
                             </label>
-                            <a href="/forgot-password" class="forgot-password-link">Forgot Password?</a>
+                            <a href="/forgot-password" class="forgot-password-link" data-i18n="login.forgotPassword">${t('login.forgotPassword', lang)}</a>
                         </div>
 
                         <div id="errorMessage" class="error-message" style="display: none;"></div>
 
-                        <button type="submit" class="btn btn-primary btn-block btn-cta-main" id="loginBtn">
-                            Login to Your Account
+                        <button type="submit" class="btn btn-primary btn-block btn-cta-main" id="loginBtn" data-i18n="login.submit">
+                            ${t('login.submit', lang)}
                         </button>
                     </form>
 
                     <p class="auth-footer">
-                        Don't have an account? 
-                        <a href="/register" class="auth-link">Register here</a>
+                        <span data-i18n="login.noAccount">${t('login.noAccount', lang)}</span>
+                        <a href="/register" class="auth-link" data-i18n="login.registerLink">${t('login.registerLink', lang)}</a>
                     </p>
 
                     <div class="auth-footer" style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e0e0e0;">
@@ -178,6 +182,7 @@ export function renderLoginPage() {
         </div>
     `;
 
+    bindLanguageSwitcher(app, lifecycle);
     initializeLoginListeners();
 }
 

@@ -1,3 +1,5 @@
+import { t, getLanguage } from '../i18n/translations.js';
+
 const HIDDEN_ROUTE_PREFIXES = [
     '/login', '/register', '/register-gateway', '/forgot-password',
     '/forgot-password-verify', '/forgot-password-reset', '/location-setup',
@@ -13,11 +15,11 @@ const icons = {
 };
 
 const items = [
-    { href: '/', label: 'Home', icon: icons.home, matches: ['/'] },
-    { href: '/dashboard', label: 'Dashboard', icon: icons.dashboard, matches: ['/dashboard'] },
-    { href: '/submit-complaint', label: 'File complaint', icon: icons.add, matches: ['/submit-complaint'], primary: true },
-    { href: '/community', label: 'Community', icon: icons.community, matches: ['/community', '/messages', '/stories'] },
-    { href: '/profile', label: 'Profile', icon: icons.profile, matches: ['/profile'] }
+    { href: '/', labelKey: 'bottomNav.home', icon: icons.home, matches: ['/'] },
+    { href: '/dashboard', labelKey: 'bottomNav.dashboard', icon: icons.dashboard, matches: ['/dashboard'] },
+    { href: '/submit-complaint', labelKey: 'bottomNav.fileComplaint', icon: icons.add, matches: ['/submit-complaint'], primary: true },
+    { href: '/community', labelKey: 'bottomNav.community', icon: icons.community, matches: ['/community', '/messages', '/stories'] },
+    { href: '/profile', labelKey: 'bottomNav.profile', icon: icons.profile, matches: ['/profile'] }
 ];
 
 function safelyReadUser(storage) {
@@ -92,21 +94,24 @@ export class BottomNav {
             this.document.body.appendChild(this.container);
         }
 
+        const lang = getLanguage();
+        this.container.setAttribute('aria-label', t('bottomNav.aria', lang));
         this.container.innerHTML = items.map((item) => {
+            const label = t(item.labelKey, lang);
             const active = isNavigationItemActive(path, item.matches);
             const classes = ['bottom-nav__item', active ? 'active' : '', item.primary ? 'fab-container' : '']
                 .filter(Boolean).join(' ');
             const current = active ? ' aria-current="page"' : '';
 
             if (item.primary) {
-                return `<a href="${item.href}" class="${classes}" data-bottom-nav-link aria-label="${item.label}"${current}>
+                return `<a href="${item.href}" class="${classes}" data-bottom-nav-link aria-label="${label}"${current}>
                     <span class="fab bottom-nav__icon">${item.icon}</span>
-                    <span class="visually-hidden">${item.label}</span>
+                    <span class="visually-hidden">${label}</span>
                 </a>`;
             }
 
             return `<a href="${item.href}" class="${classes}" data-bottom-nav-link${current}>
-                <span class="bottom-nav__icon">${item.icon}</span><span>${item.label}</span>
+                <span class="bottom-nav__icon">${item.icon}</span><span>${label}</span>
             </a>`;
         }).join('');
 

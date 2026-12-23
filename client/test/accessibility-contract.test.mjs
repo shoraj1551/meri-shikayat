@@ -94,24 +94,32 @@ test('bottom navigation retains accessible names and active-page semantics', asy
     assert.match(source, /createElement\('nav'\)/);
     assert.match(source, /aria-label', 'Primary mobile navigation'/);
     assert.match(source, /aria-current="page"/);
-    assert.match(source, /aria-label="\$\{item\.label\}"/);
+    assert.match(source, /aria-label="\$\{label\}"/);
+    assert.match(source, /t\(item\.labelKey, lang\)/);
 });
 
-test('production language metadata matches the single fully supported interface locale', async () => {
-    const [index, entry, navbar, home, profile, authorities] = await Promise.all([
-        read('index.html'),
+test('multilanguage EN/HI catalog has full parity and accessible switcher controls', async () => {
+    const { translations, SUPPORTED_LANGUAGES, t } = await import('../src/js/i18n/translations.js');
+    assert.deepEqual(SUPPORTED_LANGUAGES, ['en', 'hi']);
+    const enKeys = Object.keys(translations.en).sort();
+    const hiKeys = Object.keys(translations.hi).sort();
+    assert.deepEqual(hiKeys, enKeys, 'English and Hindi translation keys must match 100%');
+    assert.notEqual(t('hero.title', 'hi'), t('hero.title', 'en'));
+
+    const [entry, navbar, home, login, authorities] = await Promise.all([
         read('src/main.js'),
         read('src/js/components/navbar.js'),
         read('src/js/pages/home.js'),
-        read('src/js/pages/profile.js'),
+        read('src/js/pages/login.js'),
         read('src/js/pages/authorities.js')
     ]);
-    assert.match(index, /<html lang="en">/);
-    assert.match(entry, /document\.documentElement\.lang = 'en'/);
-    assert.match(entry, /localStorage\.removeItem\('language'\)/);
-    assert.doesNotMatch(`${navbar}\n${home}`, /lang-btn|data-lang=/);
-    assert.doesNotMatch(navbar, /showLanguage/);
-    assert.doesNotMatch(profile, /name="language"|Language Preference/);
+    assert.match(entry, /initLanguage\(\)/);
+    assert.match(entry, /addEventListener\('languagechange'/);
+    assert.doesNotMatch(entry, /localStorage\.removeItem\('language'\)/);
+    for (const source of [navbar, home, login]) {
+        assert.match(source, /renderLanguageSwitcher/);
+        assert.match(source, /bindLanguageSwitcher/);
+    }
     assert.match(navbar, /lang="hi">मेरी शिकायत/);
     assert.match(authorities, /class="hindi-name" lang="hi"/);
 });

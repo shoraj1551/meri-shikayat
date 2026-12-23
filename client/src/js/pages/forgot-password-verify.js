@@ -1,8 +1,10 @@
 import { authService } from '../api/auth.service.js';
 import { escapeHtml } from '../utils/html.js';
+import { t, getLanguage, renderLanguageSwitcher, bindLanguageSwitcher } from '../i18n/translations.js';
 
 export function renderForgotPasswordVerifyPage(_params, lifecycle) {
     const app = document.getElementById('app');
+    const lang = getLanguage();
 
     const identifier = sessionStorage.getItem('resetIdentifier');
     if (!identifier) {
@@ -15,9 +17,10 @@ export function renderForgotPasswordVerifyPage(_params, lifecycle) {
             <div class="auth-container">
                 <div class="auth-card">
                     <div class="auth-header-actions">
-                        <a href="/forgot-password" class="auth-back-link">← Back</a>
+                        <a href="/forgot-password" class="auth-back-link" data-i18n="auth.back">${t('auth.back', lang)}</a>
+                        ${renderLanguageSwitcher(lang, 'light')}
                     </div>
-                    <h2 class="auth-title">Verify OTP</h2>
+                    <h2 class="auth-title" data-i18n="forgot.verifyTitle">${t('forgot.verifyTitle', lang)}</h2>
                     <p class="auth-subtitle">Enter the 6-digit code sent to <strong>${escapeHtml(identifier)}</strong></p>
 
                     <form id="verifyOtpForm" class="auth-form">
@@ -46,14 +49,14 @@ export function renderForgotPasswordVerifyPage(_params, lifecycle) {
                         <div id="errorMessage" class="error-message" style="display: none;"></div>
 
                         <button type="submit" class="btn btn-primary btn-block" id="verifyBtn">
-                            <span class="btn-text">Verify OTP</span>
+                            <span class="btn-text" data-i18n="forgot.verifyBtn">${t('forgot.verifyBtn', lang)}</span>
                             <span class="btn-loader" style="display: none;">
-                                <span class="spinner"></span> Verifying...
+                                <span class="spinner"></span> ${t('forgot.verifying', lang)}
                             </span>
                         </button>
 
                         <button type="button" class="btn-resend-otp" id="resendOtpBtn" disabled>
-                            <span class="resend-icon">🔄</span> Resend OTP
+                            <span class="resend-icon">🔄</span> <span data-i18n="forgot.resend">${t('forgot.resend', lang)}</span>
                         </button>
                     </form>
                 </div>
@@ -61,6 +64,7 @@ export function renderForgotPasswordVerifyPage(_params, lifecycle) {
         </div>
     `;
 
+    bindLanguageSwitcher(app, lifecycle);
     const timerCount = document.getElementById('timerCount');
     const resendBtn = document.getElementById('resendOtpBtn');
     const parsedExpiry = parseInt(sessionStorage.getItem('otpExpiry'), 10);

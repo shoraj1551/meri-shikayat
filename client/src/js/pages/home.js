@@ -1,47 +1,53 @@
 /**
  * Home page component
- * [U] UI/UX Engineer Implementation
+ * Full bilingual (EN / HI) support and polished responsive civic UI.
  */
 
-import { t } from '../i18n/translations.js';
+import { t, getLanguage, renderLanguageSwitcher, bindLanguageSwitcher } from '../i18n/translations.js';
 import { storiesService } from '../api/stories.service.js';
 import { initializeMobileDrawer } from '../components/mobile-drawer.js';
 
 export function renderHomePage(_params, lifecycle) {
     const app = document.getElementById('app');
-    const currentLang = 'en';
+    const currentLang = getLanguage();
 
-    // Render page with translations
     app.innerHTML = generateHomeHTML(currentLang);
-
-    // Initialize event listeners
     initializeEventListeners(lifecycle);
-    loadPersistedImpact();
+    loadPersistedImpact(currentLang);
 }
 
-/**
- * Generate HTML with translations
- */
 function generateHomeHTML(lang) {
     return `
         <div class="home-page">
-            <!-- Enhanced Header -->
+            <!-- Header -->
             <header class="home-header">
                 <div class="container">
                     <nav class="home-navbar">
                         <div class="logo">
-                            <h1 class="logo-gradient" lang="hi">मेरी शिकायत</h1>
-                            <p class="tagline">Your Voice, Our Priority</p>
+                            <a href="/" style="text-decoration: none; color: inherit;">
+                                <h1 class="logo-gradient" lang="hi">मेरी शिकायत</h1>
+                                <p class="tagline" data-i18n="brand.tagline">${t('brand.tagline', lang)}</p>
+                            </a>
                         </div>
-                        
-                        <!-- Desktop Navigation -->
+
+                        <!-- Desktop Navigation Links -->
+                        <div class="home-nav-links">
+                            <a href="/how-it-works" class="nav-link-item" data-i18n="nav.howItWorks">${t('nav.howItWorks', lang)}</a>
+                            <a href="/authorities" class="nav-link-item" data-i18n="nav.authorities">${t('nav.authorities', lang)}</a>
+                            <a href="/about" class="nav-link-item" data-i18n="nav.about">${t('nav.about', lang)}</a>
+                            <a href="/faq" class="nav-link-item" data-i18n="nav.faq">${t('nav.faq', lang)}</a>
+                            <a href="/contact" class="nav-link-item" data-i18n="nav.contact">${t('nav.contact', lang)}</a>
+                        </div>
+
+                        <!-- Desktop Actions -->
                         <div class="nav-actions">
+                            ${renderLanguageSwitcher(lang, 'dark')}
                             <a href="/login" class="btn btn-outline-light" data-i18n="nav.login">${t('nav.login', lang)}</a>
                             <a href="/register" class="btn btn-primary" data-i18n="nav.signup">${t('nav.signup', lang)}</a>
                         </div>
-                        
+
                         <!-- Mobile Menu Toggle -->
-                        <button class="mobile-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="home-mobile-navigation">
+                        <button class="mobile-menu-toggle" type="button" aria-label="${t('nav.openMenu', lang)}" aria-expanded="false" aria-controls="home-mobile-navigation">
                             <span></span>
                             <span></span>
                             <span></span>
@@ -54,15 +60,24 @@ function generateHomeHTML(lang) {
             <div class="mobile-nav-overlay" aria-hidden="true"></div>
             <nav class="mobile-nav" id="home-mobile-navigation" aria-label="Mobile navigation" aria-hidden="true" tabindex="-1" inert>
                 <div class="mobile-nav-items">
+                    <div class="mobile-nav-lang">${renderLanguageSwitcher(lang, 'light')}</div>
+                    <a href="/" class="mobile-nav-link">🏠 <span data-i18n="nav.home">${t('nav.home', lang)}</span></a>
+                    <a href="/how-it-works" class="mobile-nav-link">📖 <span data-i18n="nav.howItWorks">${t('nav.howItWorks', lang)}</span></a>
+                    <a href="/authorities" class="mobile-nav-link">🏛️ <span data-i18n="nav.authorities">${t('nav.authorities', lang)}</span></a>
+                    <a href="/about" class="mobile-nav-link">ℹ️ <span data-i18n="nav.about">${t('nav.about', lang)}</span></a>
+                    <a href="/faq" class="mobile-nav-link">❓ <span data-i18n="nav.faq">${t('nav.faq', lang)}</span></a>
+                    <a href="/contact" class="mobile-nav-link">📞 <span data-i18n="nav.contact">${t('nav.contact', lang)}</span></a>
+                    <div class="mobile-nav-divider"></div>
                     <a href="/login" class="btn btn-outline-light" data-i18n="nav.login">${t('nav.login', lang)}</a>
                     <a href="/register" class="btn btn-primary" data-i18n="nav.signup">${t('nav.signup', lang)}</a>
                 </div>
             </nav>
 
-            <!-- Enhanced Hero Section -->
+            <!-- Hero Section -->
             <section class="enhanced-hero">
                 <div class="container">
                     <div class="hero-content-wrapper">
+                        <div class="hero-eyebrow" data-i18n="hero.eyebrow">${t('hero.eyebrow', lang)}</div>
                         <h2 class="hero-main-title" data-i18n="hero.title">${t('hero.title', lang)}</h2>
                         <p class="hero-description" data-i18n="hero.subtitle">
                             ${t('hero.subtitle', lang)}
@@ -71,7 +86,7 @@ function generateHomeHTML(lang) {
                             <a href="/submit-complaint" class="btn btn-primary btn-lg">
                                 📝 <span data-i18n="hero.cta.primary">${t('hero.cta.primary', lang)}</span>
                             </a>
-                            <a href="/how-it-works" class="btn btn-primary btn-lg">
+                            <a href="/how-it-works" class="btn btn-outline-primary btn-lg">
                                 ℹ️ <span data-i18n="hero.cta.secondary">${t('hero.cta.secondary', lang)}</span>
                             </a>
                         </div>
@@ -79,7 +94,7 @@ function generateHomeHTML(lang) {
                 </div>
             </section>
 
-            <!-- Trust & Social Proof Section -->
+            <!-- Trust & Aggregate Metrics Section -->
             <section class="trust-section">
                 <div class="container">
                     <div class="stats-grid">
@@ -87,19 +102,19 @@ function generateHomeHTML(lang) {
                             <div class="stat-icon">📝</div>
                             <div class="stat-number" id="homeComplaintsFiled">—</div>
                             <div class="stat-label" data-i18n="trust.complaints.label">${t('trust.complaints.label', lang)}</div>
-                            <div class="stat-description">${lang === 'hi' ? 'नागरिकों द्वारा दर्ज' : 'Filed by citizens'}</div>
+                            <div class="stat-description" data-i18n="trust.complaints.desc">${t('trust.complaints.desc', lang)}</div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon">✅</div>
                             <div class="stat-number" id="homeIssuesResolved">—</div>
                             <div class="stat-label" data-i18n="trust.resolved.label">${t('trust.resolved.label', lang)}</div>
-                            <div class="stat-description">${lang === 'hi' ? 'सफलतापूर्वक हल किया गया' : 'Successfully resolved'}</div>
+                            <div class="stat-description" data-i18n="trust.resolved.desc">${t('trust.resolved.desc', lang)}</div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon">⚡</div>
                             <div class="stat-number" id="homeAverageResolution">—</div>
-                            <div class="stat-label">${lang === 'hi' ? 'दिन औसत समाधान समय' : 'Days Avg. Resolution Time'}</div>
-                            <div class="stat-description">${lang === 'hi' ? 'तेज़ प्रतिक्रिया' : 'Quick response'}</div>
+                            <div class="stat-label" data-i18n="trust.resolution.label">${t('trust.resolution.label', lang)}</div>
+                            <div class="stat-description" data-i18n="trust.resolution.desc">${t('trust.resolution.desc', lang)}</div>
                         </div>
                     </div>
                 </div>
@@ -114,25 +129,19 @@ function generateHomeHTML(lang) {
                             <div class="step-number">1</div>
                             <div class="step-icon">📋</div>
                             <h3 class="step-title" data-i18n="how.step1.title">${t('how.step1.title', lang)}</h3>
-                            <p class="step-description" data-i18n="how.step1.desc">
-                                ${t('how.step1.desc', lang)}
-                            </p>
+                            <p class="step-description" data-i18n="how.step1.desc">${t('how.step1.desc', lang)}</p>
                         </div>
                         <div class="step-card">
                             <div class="step-number">2</div>
                             <div class="step-icon">⚙️</div>
                             <h3 class="step-title" data-i18n="how.step2.title">${t('how.step2.title', lang)}</h3>
-                            <p class="step-description" data-i18n="how.step2.desc">
-                                ${t('how.step2.desc', lang)}
-                            </p>
+                            <p class="step-description" data-i18n="how.step2.desc">${t('how.step2.desc', lang)}</p>
                         </div>
                         <div class="step-card">
                             <div class="step-number">3</div>
                             <div class="step-icon">🎯</div>
                             <h3 class="step-title" data-i18n="how.step3.title">${t('how.step3.title', lang)}</h3>
-                            <p class="step-description" data-i18n="how.step3.desc">
-                                ${t('how.step3.desc', lang)}
-                            </p>
+                            <p class="step-description" data-i18n="how.step3.desc">${t('how.step3.desc', lang)}</p>
                         </div>
                     </div>
                 </div>
@@ -154,16 +163,16 @@ function generateHomeHTML(lang) {
                             <p data-i18n="features.realtime.desc">${t('features.realtime.desc', lang)}</p>
                         </div>
                         <div class="feature-card highlight-feature">
-                            <div class="feature-badge">${lang === 'hi' ? 'नया' : 'NEW'}</div>
+                            <div class="feature-badge" data-i18n="features.new">${t('features.new', lang)}</div>
                             <div class="feature-icon">🤖</div>
-                            <h3>${lang === 'hi' ? 'AI/ML संचालित' : 'AI/ML Powered'}</h3>
-                            <p>${lang === 'hi' ? 'स्वचालित श्रेणीकरण और प्राथमिकता के लिए उन्नत मशीन लर्निंग' : 'Advanced machine learning for auto-categorization and priority'}</p>
+                            <h3 data-i18n="features.ai.title">${t('features.ai.title', lang)}</h3>
+                            <p data-i18n="features.ai.desc">${t('features.ai.desc', lang)}</p>
                         </div>
                         <div class="feature-card highlight-feature">
-                            <div class="feature-badge">${lang === 'hi' ? 'नया' : 'NEW'}</div>
+                            <div class="feature-badge" data-i18n="features.new">${t('features.new', lang)}</div>
                             <div class="feature-icon">🎮</div>
-                            <h3>${lang === 'hi' ? 'गेमिफिकेशन' : 'Gamification'}</h3>
-                            <p>${lang === 'hi' ? 'बैज, प्रभाव स्कोर और उपलब्धियों के साथ जुड़ाव बढ़ाएं' : 'Earn badges, impact scores, and achievements for engagement'}</p>
+                            <h3 data-i18n="features.gamification.title">${t('features.gamification.title', lang)}</h3>
+                            <p data-i18n="features.gamification.desc">${t('features.gamification.desc', lang)}</p>
                         </div>
                         <div class="feature-card">
                             <div class="feature-icon">🔒</div>
@@ -171,16 +180,16 @@ function generateHomeHTML(lang) {
                             <p data-i18n="features.secure.desc">${t('features.secure.desc', lang)}</p>
                         </div>
                         <div class="feature-card highlight-feature">
-                            <div class="feature-badge">${lang === 'hi' ? 'नया' : 'NEW'}</div>
+                            <div class="feature-badge" data-i18n="features.new">${t('features.new', lang)}</div>
                             <div class="feature-icon">💬</div>
-                            <h3>${lang === 'hi' ? 'सामाजिक सुविधाएं' : 'Social Features'}</h3>
-                            <p>${lang === 'hi' ? 'टिप्पणियां, हाइप और शेयर करें - सामुदायिक जुड़ाव' : 'Comments, hype, and share - community engagement'}</p>
+                            <h3 data-i18n="features.social.title">${t('features.social.title', lang)}</h3>
+                            <p data-i18n="features.social.desc">${t('features.social.desc', lang)}</p>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- Working with Local Authorities Section -->
+            <!-- Connected Authorities Section -->
             <section class="authorities-section">
                 <div class="container">
                     <h2 class="section-title" data-i18n="authorities.title">${t('authorities.title', lang)}</h2>
@@ -204,7 +213,7 @@ function generateHomeHTML(lang) {
                         </a>
                         <a href="/authorities" class="authority-logo and-more">
                             <div class="authority-mark">${authorityMark('all')}</div>
-                            <span>${lang === 'hi' ? 'और अधिक.......' : 'and more.......'}</span>
+                            <span data-i18n="authorities.more">${t('authorities.more', lang)}</span>
                         </a>
                     </div>
                 </div>
@@ -216,7 +225,9 @@ function generateHomeHTML(lang) {
                     <h2 class="section-title" data-i18n="impact.title">${t('impact.title', lang)}</h2>
                     <div class="impact-feed-container">
                         <div class="impact-feed" id="impactFeed">
-                            ${generateImpactCards(lang)}
+                            <div class="impact-card">
+                                <p class="impact-text" data-i18n="impact.empty">${t('impact.empty', lang)}</p>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -227,7 +238,9 @@ function generateHomeHTML(lang) {
                 <div class="container">
                     <h2 class="section-title" data-i18n="testimonials.title">${t('testimonials.title', lang)}</h2>
                     <div class="feedback-carousel">
-                        ${generateTestimonials(lang)}
+                        <div class="feedback-card active">
+                            <p class="feedback-text" data-i18n="testimonials.empty">${t('testimonials.empty', lang)}</p>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -258,7 +271,7 @@ function generateHomeHTML(lang) {
                             <ul class="scope-list">
                                 <li data-i18n="scope.no.1">${t('scope.no.1', lang)}</li>
                                 <li data-i18n="scope.no.2">${t('scope.no.2', lang)}</li>
-                                <li class="emergency-item">${t('scope.no.3', lang)}</li>
+                                <li class="emergency-item" data-i18n="scope.no.3">${t('scope.no.3', lang)}</li>
                                 <li data-i18n="scope.no.4">${t('scope.no.4', lang)}</li>
                                 <li class="emergency-item" data-i18n="scope.emergency">${t('scope.emergency', lang)}</li>
                             </ul>
@@ -267,7 +280,7 @@ function generateHomeHTML(lang) {
                 </div>
             </section>
 
-            <!-- Enhanced Footer -->
+            <!-- Footer -->
             <footer class="enhanced-footer">
                 <div class="container">
                     <div class="footer-grid">
@@ -277,16 +290,16 @@ function generateHomeHTML(lang) {
                                 <p data-i18n="footer.tagline">${t('footer.tagline', lang)}</p>
                             </div>
                             <div class="about-section">
-                                <h4>${lang === 'hi' ? 'हमारे बारे में' : 'About Us'}</h4>
-                                <p>${lang === 'hi' ? 'मेरी शिकायत एक नागरिक-केंद्रित मंच है जो नागरिकों को सरकारी अधिकारियों के साथ सीधे जोड़ता है। हम पारदर्शिता, जवाबदेही और तेज़ समाधान में विश्वास करते हैं।' : 'Meri Shikayat is a citizen-centric platform connecting people directly with government authorities. We believe in transparency, accountability, and quick resolution.'}</p>
+                                <h4 data-i18n="footer.about.title">${t('footer.about.title', lang)}</h4>
+                                <p data-i18n="footer.about.desc">${t('footer.about.desc', lang)}</p>
                             </div>
                         </div>
                         <div class="footer-col">
                             <h3 data-i18n="footer.quick.title">${t('footer.quick.title', lang)}</h3>
                             <ul class="footer-links-list">
-                                <li><a href="/about">${lang === 'hi' ? 'हमारे बारे में' : 'About Us'}</a></li>
-                                <li><a href="/how-it-works">${lang === 'hi' ? 'यह कैसे काम करता है' : 'How It Works'}</a></li>
-                                <li><a href="/success-stories">${lang === 'hi' ? 'सफलता की कहानियां' : 'Success Stories'}</a></li>
+                                <li><a href="/about" data-i18n="footer.quick.about">${t('footer.quick.about', lang)}</a></li>
+                                <li><a href="/how-it-works" data-i18n="footer.quick.howItWorks">${t('footer.quick.howItWorks', lang)}</a></li>
+                                <li><a href="/success-stories" data-i18n="footer.quick.stories">${t('footer.quick.stories', lang)}</a></li>
                                 <li><a href="/contact" data-i18n="footer.quick.contact">${t('footer.quick.contact', lang)}</a></li>
                                 <li><a href="/faq" data-i18n="footer.quick.faq">${t('footer.quick.faq', lang)}</a></li>
                             </ul>
@@ -297,21 +310,20 @@ function generateHomeHTML(lang) {
                                 <li><a href="/privacy" data-i18n="footer.legal.privacy">${t('footer.legal.privacy', lang)}</a></li>
                                 <li><a href="/terms" data-i18n="footer.legal.terms">${t('footer.legal.terms', lang)}</a></li>
                                 <li><a href="/disclaimer" data-i18n="footer.legal.disclaimer">${t('footer.legal.disclaimer', lang)}</a></li>
-                                <li><a href="/guidelines">${lang === 'hi' ? 'सामुदायिक दिशानिर्देश' : 'Community Guidelines'}</a></li>
+                                <li><a href="/guidelines" data-i18n="footer.legal.guidelines">${t('footer.legal.guidelines', lang)}</a></li>
                             </ul>
                         </div>
                         <div class="footer-col">
                             <h3 data-i18n="footer.contact.title">${t('footer.contact.title', lang)}</h3>
                             <ul class="footer-links-list">
-                                <li><a href="/contact">${lang === 'hi' ? 'संपर्क पृष्ठ' : 'Contact Page'}</a></li>
-                                <li><a href="/help">${lang === 'hi' ? 'सहायता केंद्र' : 'Help Center'}</a></li>
+                                <li><a href="/contact" data-i18n="footer.contact.page">${t('footer.contact.page', lang)}</a></li>
+                                <li><a href="/help" data-i18n="footer.contact.help">${t('footer.contact.help', lang)}</a></li>
                             </ul>
                         </div>
                     </div>
-                    
-                    <!-- Social Media Section - Bottom of Footer -->
+
                     <div class="footer-social-section">
-                        <h3 class="social-title">${lang === 'hi' ? 'सोशल मीडिया' : 'Social Media'}</h3>
+                        <h3 class="social-title" data-i18n="footer.social.title">${t('footer.social.title', lang)}</h3>
                         <div class="footer-social-icons">
                             <a href="https://facebook.com/merishikayat" target="_blank" rel="noopener noreferrer" class="social-icon facebook" title="Facebook">
                                 <span>📘</span>
@@ -329,9 +341,9 @@ function generateHomeHTML(lang) {
                                 <span>▶️</span>
                             </a>
                         </div>
-                        <a href="/follow-us" class="view-all-feeds">${lang === 'hi' ? 'सभी फीड देखें' : 'View All Feeds'}</a>
+                        <a href="/follow-us" class="view-all-feeds" data-i18n="footer.social.viewAll">${t('footer.social.viewAll', lang)}</a>
                     </div>
-                    
+
                     <div class="footer-bottom">
                         <p data-i18n="footer.copyright">${t('footer.copyright', lang)}</p>
                     </div>
@@ -339,74 +351,6 @@ function generateHomeHTML(lang) {
             </footer>
         </div>
     `;
-}
-
-/**
- * Generate impact cards with sample data
- */
-function generateImpactCards(lang) {
-    return `<div class="impact-card"><p class="impact-text">${lang === 'hi'
-        ? 'सत्यापित प्रभाव आंकड़े ऊपर दिखाए गए हैं।'
-        : 'Verified aggregate impact is shown above. Sign in to view published resolved stories.'}</p></div>`;
-    /* Legacy sample declarations below are unreachable and retained only until
-       the related carousel styling is removed in a separate design cleanup. */
-    const impacts = [
-        { status: 'resolved', time: lang === 'hi' ? '1 घंटे पहले' : '1 hour ago', text: lang === 'hi' ? 'MG रोड (सेक्टर 12) पर गड्ढा भरा गया।' : 'Pothole repaired on MG Road (Sector 12).' },
-        { status: 'in-progress', time: lang === 'hi' ? '3 घंटे पहले' : '3 hours ago', text: lang === 'hi' ? 'सिटी पार्क के पास स्ट्रीटलाइट की समस्या रिपोर्ट की गई।' : 'Streetlight issue reported near City Park.' },
-        { status: 'resolved', time: lang === 'hi' ? 'कल' : 'Yesterday', text: lang === 'hi' ? 'वार्ड 5 में कचरा संग्रहण में सुधार।' : 'Waste collection improved in Ward 5.' },
-        { status: 'new', time: lang === 'hi' ? 'कल' : 'Yesterday', text: lang === 'hi' ? 'मुख्य सड़क पर पानी का रिसाव रिपोर्ट किया गया।' : 'Water leakage reported on Main Street.' },
-        { status: 'resolved', time: lang === 'hi' ? '2 दिन पहले' : '2 days ago', text: lang === 'hi' ? 'बाजार क्षेत्र में सार्वजनिक स्वच्छता में सुधार।' : 'Public sanitation improved in Market Area.' }
-    ];
-
-    return impacts.map(impact => `
-        <div class="impact-card ${impact.status}">
-            <div class="impact-header">
-                <span class="status-badge ${impact.status}">${getStatusLabel(impact.status, lang)}</span>
-                <span class="timestamp">${impact.time}</span>
-            </div>
-            <p class="impact-text">${impact.text}</p>
-        </div>
-    `).join('') + impacts.map(impact => `
-        <div class="impact-card ${impact.status}">
-            <div class="impact-header">
-                <span class="status-badge ${impact.status}">${getStatusLabel(impact.status, lang)}</span>
-                <span class="timestamp">${impact.time}</span>
-            </div>
-            <p class="impact-text">${impact.text}</p>
-        </div>
-    `).join(''); // Duplicate for infinite scroll effect
-}
-
-/**
- * Generate testimonials
- */
-function generateTestimonials(lang) {
-    return `<div class="feedback-card active"><p class="feedback-text">${lang === 'hi'
-        ? 'अभी तक कोई सत्यापित प्रशंसापत्र प्रकाशित नहीं हुआ है।'
-        : 'No verified citizen testimonials have been published.'}</p></div>`;
-    /* Legacy sample declarations below are unreachable and are never rendered. */
-    const testimonials = lang === 'hi' ? [
-        { text: '"आखिरकार गड्ढे भरवाने का एक तरीका! प्रतिक्रिया मेरी अपेक्षा से तेज थी।"', name: 'राहुल शर्मा', location: 'निवासी, सेक्टर 4' },
-        { text: '"वीडियो अपलोड सुविधा से समस्या दिखाना बहुत आसान हो गया। बढ़िया पहल!"', name: 'प्रिया सिंह', location: 'निवासी, वार्ड 12' },
-        { text: '"मैं रियल-टाइम में अपनी शिकायत की स्थिति देख सकता हूं। बहुत पारदर्शी प्रक्रिया।"', name: 'अमित पटेल', location: 'दुकान मालिक, मुख्य बाजार' }
-    ] : [
-        { text: '"Finally a way to get potholes fixed! The response was quicker than I expected."', name: 'Rahul Sharma', location: 'Resident, Sector 4' },
-        { text: '"The video upload feature makes it so easy to show the exact problem. Great initiative!"', name: 'Priya Singh', location: 'Resident, Ward 12' },
-        { text: '"I can see my complaint status in real-time. Very transparent process."', name: 'Amit Patel', location: 'Shop Owner, Main Market' }
-    ];
-
-    return testimonials.map((testimonial, index) => `
-        <div class="feedback-card ${index === 0 ? 'active' : ''}">
-            <p class="feedback-text">${testimonial.text}</p>
-            <div class="feedback-author">
-                <div class="author-avatar">👤</div>
-                <div class="author-info">
-                    <h4>${testimonial.name}</h4>
-                    <span>${testimonial.location}</span>
-                </div>
-            </div>
-        </div>
-    `).join('');
 }
 
 function authorityMark(type) {
@@ -420,48 +364,36 @@ function authorityMark(type) {
     return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths[type]}</svg>`;
 }
 
-/**
- * Get status label in current language
- */
-function getStatusLabel(status, lang) {
-    const labels = {
-        'resolved': lang === 'hi' ? 'हल हो गया' : 'Resolved',
-        'in-progress': lang === 'hi' ? 'प्रगति में' : 'In Progress',
-        'new': lang === 'hi' ? 'नई शिकायत' : 'New Complaint'
-    };
-    return labels[status] || status;
-}
-
-async function loadPersistedImpact() {
+async function loadPersistedImpact(lang) {
+    const locale = lang === 'hi' ? 'hi-IN' : 'en-IN';
     try {
         const impact = (await storiesService.getImpact()).data;
-        document.getElementById('homeComplaintsFiled').textContent = new Intl.NumberFormat('en-IN').format(impact.complaintsFiled);
-        document.getElementById('homeIssuesResolved').textContent = new Intl.NumberFormat('en-IN').format(impact.issuesResolved);
-        document.getElementById('homeAverageResolution').textContent = String(impact.averageResolutionDays);
+        const filedEl = document.getElementById('homeComplaintsFiled');
+        const resolvedEl = document.getElementById('homeIssuesResolved');
+        const avgEl = document.getElementById('homeAverageResolution');
+        if (filedEl) filedEl.textContent = new Intl.NumberFormat(locale).format(impact.complaintsFiled);
+        if (resolvedEl) resolvedEl.textContent = new Intl.NumberFormat(locale).format(impact.issuesResolved);
+        if (avgEl) avgEl.textContent = String(impact.averageResolutionDays);
     } catch {
         for (const id of ['homeComplaintsFiled', 'homeIssuesResolved', 'homeAverageResolution']) {
             const element = document.getElementById(id);
-            if (element) element.textContent = 'Unavailable';
+            if (element) element.textContent = t('common.unavailable', lang);
         }
     }
 }
 
-/**
- * Initialize all event listeners
- */
 function initializeEventListeners(lifecycle) {
     const app = document.getElementById('app');
 
-    // Mobile menu toggle
     const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
     const mobileNav = document.querySelector('.mobile-nav');
     const mobileNavOverlay = document.querySelector('.mobile-nav-overlay');
 
     initializeMobileDrawer({ toggle: mobileMenuToggle, drawer: mobileNav, overlay: mobileNavOverlay, lifecycle });
+    bindLanguageSwitcher(app, lifecycle);
 
-    // Feedback carousel
     const feedbackCards = app.querySelectorAll('.feedback-card');
-    if (feedbackCards.length > 0) {
+    if (feedbackCards.length > 1) {
         let currentFeedback = 0;
         const rotateFeedback = () => {
             feedbackCards[currentFeedback].classList.remove('active');

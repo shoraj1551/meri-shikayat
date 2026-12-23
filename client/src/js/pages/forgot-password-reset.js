@@ -1,5 +1,6 @@
 import { authService } from '../api/auth.service.js';
 import { escapeHtml } from '../utils/html.js';
+import { t, getLanguage, renderLanguageSwitcher, bindLanguageSwitcher } from '../i18n/translations.js';
 import {
     initPasswordToggle,
     initPasswordStrength,
@@ -8,8 +9,9 @@ import {
 
 const PASSWORD_POLICY = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,128}$/;
 
-export function renderForgotPasswordResetPage() {
+export function renderForgotPasswordResetPage(_params, lifecycle) {
     const app = document.getElementById('app');
+    const lang = getLanguage();
 
     const resetToken = sessionStorage.getItem('resetToken');
     if (!resetToken) {
@@ -23,7 +25,11 @@ export function renderForgotPasswordResetPage() {
         <div class="auth-page">
             <div class="auth-container">
                 <div class="auth-card">
-                    <h2 class="auth-title">Reset Your Password</h2>
+                    <div class="auth-header-actions">
+                        <a href="/login" class="auth-back-link" data-i18n="auth.backLogin">${t('auth.backLogin', lang)}</a>
+                        ${renderLanguageSwitcher(lang, 'light')}
+                    </div>
+                    <h2 class="auth-title" data-i18n="forgot.title">${t('forgot.title', lang)}</h2>
                     <p class="auth-subtitle">Enter your new password for <strong>${escapeHtml(identifier)}</strong></p>
 
                     <form id="resetPasswordForm" class="auth-form">
@@ -83,9 +89,9 @@ export function renderForgotPasswordResetPage() {
                         <div id="errorMessage" class="error-message" style="display: none;"></div>
 
                         <button type="submit" class="btn btn-primary btn-block" id="resetBtn">
-                            <span class="btn-text">Reset Password</span>
+                            <span class="btn-text" data-i18n="forgot.resetBtn">${t('forgot.resetBtn', lang)}</span>
                             <span class="btn-loader" style="display: none;">
-                                <span class="spinner"></span> Resetting...
+                                <span class="spinner"></span> ${t('forgot.resetting', lang)}
                             </span>
                         </button>
                     </form>
@@ -94,6 +100,7 @@ export function renderForgotPasswordResetPage() {
         </div>
     `;
 
+    bindLanguageSwitcher(app, lifecycle);
     initPasswordToggle('password', 'togglePassword');
     initPasswordToggle('confirmPassword', 'toggleConfirmPassword');
     initPasswordStrength('password', 'passwordStrength');
