@@ -10,7 +10,7 @@ import { escapeHtmlDeep, escapeJsString } from '../utils/html.js';
 
 export async function renderCommunityPage() {
     const app = document.getElementById('app');
-    const user = authService.getCurrentUser();
+    const user = authService.getStoredUser();
 
     if (!user) {
         window.router.navigate('/login');
@@ -28,7 +28,7 @@ export async function renderCommunityPage() {
                 <div class="header-right">
                     <button class="btn btn-outline" onclick="window.router.navigate('/dashboard')">Back</button>
                     <div class="user-profile">
-                        <div class="avatar">${safeUser.firstName[0]}</div>
+                        <div class="avatar">${safeUser.firstName?.[0] || 'U'}</div>
                     </div>
                 </div>
             </header>
@@ -96,11 +96,13 @@ async function loadNetwork() {
             return;
         }
 
+        const currentUserId = authService.getStoredUser()?._id;
         container.innerHTML = connections.map(c => {
-            const friend = c.requester._id === authService.getCurrentUser()._id ? c.recipient : c.requester;
+            const friend = c.requester?._id === currentUserId ? c.recipient : c.requester;
+            if (!friend) return '';
             return `
                 <div class="network-item" onclick="window.router.navigate('/messages')">
-                    <div class="avatar-sm">${friend.firstName[0]}</div>
+                    <div class="avatar-sm">${friend.firstName?.[0] || 'U'}</div>
                     <div class="network-info">
                         <strong>${friend.firstName} ${friend.lastName}</strong>
                         <span class="status-indicator online"></span>

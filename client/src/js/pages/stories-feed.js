@@ -10,7 +10,7 @@ import { escapeHtml, escapeHtmlDeep, escapeJsString, safeUrl } from '../utils/ht
 
 export async function renderStoriesPage() {
     const app = document.getElementById('app');
-    const user = authService.getCurrentUser();
+    const user = authService.getStoredUser();
 
     if (!user) {
         window.router.navigate('/login');
@@ -29,7 +29,7 @@ export async function renderStoriesPage() {
                 <div class="header-right">
                     <button class="btn btn-outline" onclick="window.router.navigate('/dashboard')">Back</button>
                     <div class="user-profile">
-                        <div class="avatar">${safeUser.firstName[0]}</div>
+                        <div class="avatar">${safeUser.firstName?.[0] || 'U'}</div>
                     </div>
                 </div>
             </header>
@@ -51,7 +51,7 @@ async function loadStories() {
     try {
         const response = await storiesService.getFeed();
         const stories = response.data;
-        const currentUser = authService.getCurrentUser();
+        const currentUser = authService.getStoredUser();
 
         if (stories.length === 0) {
             container.innerHTML = Loading.empty('No stories yet', 'Resolved complaint stories shared by the community will appear here.');

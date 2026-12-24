@@ -88,8 +88,12 @@ export const adminService = {
 
     // Helper
     getCurrentAdmin() {
-        const adminStr = localStorage.getItem('admin');
-        return adminStr ? JSON.parse(adminStr) : null;
+        try {
+            const adminStr = localStorage.getItem('admin');
+            return adminStr ? JSON.parse(adminStr) : null;
+        } catch {
+            return null;
+        }
     },
 
     isAuthenticated() {

@@ -10,7 +10,7 @@ import { Loading } from '../components/loading.js';
 
 export async function renderMessagesPage() {
     const app = document.getElementById('app');
-    const user = authService.getCurrentUser();
+    const user = authService.getStoredUser();
 
     if (!user) {
         window.router.navigate('/login');
@@ -80,11 +80,13 @@ async function loadInbox() {
             return;
         }
 
+        const currentUserId = authService.getStoredUser()?._id;
         list.innerHTML = connections.map(c => {
-            const friend = c.requester._id === authService.getCurrentUser()._id ? c.recipient : c.requester;
+            const friend = c.requester?._id === currentUserId ? c.recipient : c.requester;
+            if (!friend) return '';
             return `
                 <div class="inbox-item" onclick="openChat('${escapeJsString(friend._id)}', '${escapeJsString(friend.firstName)}')">
-                    <div class="avatar-sm">${friend.firstName[0]}</div>
+                    <div class="avatar-sm">${friend.firstName?.[0] || 'U'}</div>
                     <div class="inbox-details">
                         <span class="inbox-name">${friend.firstName} ${friend.lastName}</span>
                         <span class="inbox-preview">Click to chat</span>
@@ -121,7 +123,7 @@ async function loadMessages(userId) {
     try {
         const response = await socialService.getConversation(userId);
         const messages = response.data;
-        const currentUserId = authService.getCurrentUser()._id;
+        const currentUserId = authService.getStoredUser()?._id;
 
         area.innerHTML = messages.length
             ? messages.map(msg => renderMessageMarkup(msg, currentUserId)).join('')

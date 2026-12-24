@@ -73,6 +73,21 @@ export const authService = {
     },
 
     /**
+     * Read the cached user profile synchronously from localStorage
+     */
+    getStoredUser() {
+        try {
+            const raw = localStorage.getItem('user');
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== 'object') return null;
+            return { ...parsed, _id: parsed._id || parsed.id };
+        } catch {
+            return null;
+        }
+    },
+
+    /**
      * Check if user is authenticated
      */
     isAuthenticated() {
