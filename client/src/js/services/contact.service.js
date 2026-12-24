@@ -3,57 +3,15 @@
  * Loads contact info from centralized config file
  */
 
-let contactInfo = null;
+import bundledContactInfo from '../../config/contact-info.json';
+
+let contactInfo = bundledContactInfo;
 
 /**
- * Load contact information from config file
+ * Load contact information from bundled config file
  */
 export async function loadContactInfo() {
-    if (contactInfo) {
-        return contactInfo;
-    }
-
-    try {
-        const response = await fetch('/src/config/contact-info.json');
-        contactInfo = await response.json();
-        return contactInfo;
-    } catch (error) {
-        console.error('Failed to load contact info:', error);
-        // Fallback to default values
-        return {
-            contact: {
-                email: {
-                    primary: 'support@merishikayat.in',
-                    support: 'help@merishikayat.in',
-                    admin: 'admin@merishikayat.in'
-                },
-                phone: {
-                    primary: '+91 123 456 7890',
-                    helpline: '+91 987 654 3210',
-                    tollfree: '1800-123-4567'
-                },
-                address: {
-                    line1: 'Meri Shikayat Office',
-                    line2: '123 Civic Center',
-                    city: 'New Delhi',
-                    state: 'Delhi',
-                    pincode: '110001',
-                    country: 'India'
-                },
-                social: {
-                    facebook: 'https://facebook.com/merishikayat',
-                    twitter: 'https://twitter.com/merishikayat',
-                    instagram: 'https://instagram.com/merishikayat',
-                    linkedin: 'https://linkedin.com/company/merishikayat'
-                },
-                hours: {
-                    weekdays: '9:00 AM - 6:00 PM',
-                    saturday: '10:00 AM - 4:00 PM',
-                    sunday: 'Closed'
-                }
-            }
-        };
-    }
+    return contactInfo;
 }
 
 /**
