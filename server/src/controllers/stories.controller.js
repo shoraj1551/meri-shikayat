@@ -16,6 +16,7 @@ export const getImpactStats = async (req, res) => {
                 { $group: { _id: null, averageDays: { $avg: '$days' } } }
             ])
         ]);
+        res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
         res.json({ success: true, data: {
             complaintsFiled: total,
             issuesResolved: resolved,

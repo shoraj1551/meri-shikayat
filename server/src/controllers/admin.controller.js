@@ -370,6 +370,13 @@ export const approveAdmin = async (req, res) => {
         // Send approval notification
         await sendAdminApprovalEmail(admin, req.body.role || 'viewer');
 
+        logger.audit('Admin application approved', {
+            reviewerId: req.admin._id.toString(),
+            adminId: admin._id.toString(),
+            assignedRole: admin.role,
+            decision: 'approved'
+        });
+
         res.json({
             success: true,
             message: 'Admin approved successfully. Notification sent to admin.',
@@ -416,6 +423,12 @@ export const rejectAdmin = async (req, res) => {
 
         // Send rejection notification
         await sendAdminRejectionEmail(admin, reason);
+
+        logger.audit('Admin application rejected', {
+            reviewerId: req.admin._id.toString(),
+            adminId: admin._id.toString(),
+            decision: 'rejected'
+        });
 
         res.json({
             success: true,
@@ -512,10 +525,24 @@ export const approvePermissionRequest = async (req, res) => {
 
         // Update admin permissions
         const admin = request.adminId;
+        if (!admin) {
+            return res.status(404).json({
+                success: false,
+                message: 'Administrator account not found for this request'
+            });
+        }
         request.requestedPermissions.forEach(permission => {
             admin.permissions[permission] = true;
         });
         await admin.save();
+
+        logger.audit('Admin permission request approved', {
+            reviewerId: req.admin._id.toString(),
+            adminId: admin._id.toString(),
+            requestId: request._id.toString(),
+            requestedPermissions: request.requestedPermissions,
+            decision: 'approved'
+        });
 
         res.json({
             success: true,
@@ -546,11 +573,26 @@ export const rejectPermissionRequest = async (req, res) => {
             });
         }
 
+        if (request.status !== 'pending') {
+            return res.status(400).json({
+                success: false,
+                message: 'Request is already processed'
+            });
+        }
+
         request.status = 'rejected';
         request.reviewedBy = req.admin._id;
         request.reviewedAt = Date.now();
         request.reviewNotes = notes;
         await request.save();
+
+        logger.audit('Admin permission request rejected', {
+            reviewerId: req.admin._id.toString(),
+            adminId: request.adminId?.toString(),
+            requestId: request._id.toString(),
+            requestedPermissions: request.requestedPermissions,
+            decision: 'rejected'
+        });
 
         res.json({
             success: true,

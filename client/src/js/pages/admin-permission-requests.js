@@ -5,9 +5,9 @@
 import { adminService } from '../api/admin.service.js';
 import { escapeHtmlDeep } from '../utils/html.js';
 import { Loading } from '../components/loading.js';
-import { getLanguage } from '../i18n/translations.js';
+import { getLanguage, renderLanguageSwitcher, bindLanguageSwitcher } from '../i18n/translations.js';
 
-export async function renderPermissionRequestsPage() {
+export async function renderPermissionRequestsPage(_params, lifecycle) {
     const app = document.getElementById('app');
     const admin = adminService.getCurrentAdmin();
 
@@ -46,11 +46,14 @@ export async function renderPermissionRequestsPage() {
             </aside>
 
             <main class="main-content">
-                <header class="top-bar">
+                <header class="top-bar" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
                     <h1 class="page-title">Permission Requests</h1>
-                    <button class="btn btn-outline" onclick="window.router.navigate('/admin/dashboard')">
-                        <span class="btn-icon">←</span> Back
-                    </button>
+                    <div style="display:flex;align-items:center;gap:0.75rem;">
+                        ${renderLanguageSwitcher(getLanguage(), 'light')}
+                        <button class="btn btn-outline" onclick="window.router.navigate('/admin/dashboard')">
+                            <span class="btn-icon">←</span> Back
+                        </button>
+                    </div>
                 </header>
 
                 <div id="loadingState">${Loading.state('loading', { message: 'Loading permission requests', count: 3 })}</div>
@@ -60,6 +63,8 @@ export async function renderPermissionRequestsPage() {
             </main>
         </div>
     `;
+
+    bindLanguageSwitcher(app, lifecycle);
 
     // Handle logout
     document.getElementById('logoutBtn').addEventListener('click', async () => {
@@ -82,8 +87,8 @@ export async function renderPermissionRequestsPage() {
             <div class="pending-admin-card" id="request-${request._id}">
                 <div class="admin-card-header">
                     <div class="admin-info">
-                        <h4>${request.adminId.firstName} ${request.adminId.lastName}</h4>
-                        <p class="admin-email">${request.adminId.email} • ${request.adminId.role.replace('_', ' ')}</p>
+                        <h4>${request.adminId?.firstName || 'Unknown'} ${request.adminId?.lastName || ''}</h4>
+                        <p class="admin-email">${request.adminId?.email || 'N/A'} • ${(request.adminId?.role || 'admin').replace('_', ' ')}</p>
                     </div>
                 </div>
                 

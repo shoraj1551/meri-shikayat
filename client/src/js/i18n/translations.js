@@ -163,6 +163,16 @@ export const translations = {
         'login.role.contractorDesc': 'Access assigned jobs and update progress',
         'login.role.superAdmin': 'Super Admin',
         'login.role.superAdminDesc': 'Full system access and control',
+        'login.roleForm.citizenTitle': 'General User Login',
+        'login.roleForm.citizenSubtitle': 'Login to access your account and manage complaints',
+        'login.roleForm.adminTitle': 'Admin Login',
+        'login.roleForm.adminSubtitle': 'Access admin dashboard and manage system',
+        'login.roleForm.contractorTitle': 'Contractor Login',
+        'login.roleForm.contractorSubtitle': 'Access your assigned jobs and update progress',
+        'login.roleForm.superAdminTitle': 'Super Admin Login',
+        'login.roleForm.superAdminSubtitle': 'Full system access and control',
+        'login.adminPortalNotice': 'Administrators must verify with two-step email OTP via the dedicated portal.',
+        'login.adminPortalLink': 'Open Admin Portal Login →',
 
         // Forgot Password
         'forgot.title': 'Reset Your Password',
@@ -474,6 +484,16 @@ export const translations = {
         'login.role.contractorDesc': 'सौंपे गए कार्य देखें और प्रगति अपडेट करें',
         'login.role.superAdmin': 'सुपर एडमिन',
         'login.role.superAdminDesc': 'पूर्ण सिस्टम नियंत्रण और प्रबंधन',
+        'login.roleForm.citizenTitle': 'सामान्य उपयोगकर्ता लॉगिन',
+        'login.roleForm.citizenSubtitle': 'अपना खाता खोलने और शिकायतें प्रबंधित करने के लिए लॉगिन करें',
+        'login.roleForm.adminTitle': 'एडमिन लॉगिन',
+        'login.roleForm.adminSubtitle': 'एडमिन डैशबोर्ड खोलें और सिस्टम प्रबंधित करें',
+        'login.roleForm.contractorTitle': 'ठेकेदार लॉगिन',
+        'login.roleForm.contractorSubtitle': 'सौंपे गए कार्य देखें और प्रगति अपडेट करें',
+        'login.roleForm.superAdminTitle': 'सुपर एडमिन लॉगिन',
+        'login.roleForm.superAdminSubtitle': 'पूर्ण सिस्टम नियंत्रण और प्रबंधन',
+        'login.adminPortalNotice': 'एडमिन को समर्पित पोर्टल के माध्यम से टू-स्टेप ईमेल OTP से सत्यापन करना होगा।',
+        'login.adminPortalLink': 'एडमिन पोर्टल लॉगिन खोलें →',
 
         // Forgot Password
         'forgot.title': 'अपना पासवर्ड रीसेट करें',

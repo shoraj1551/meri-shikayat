@@ -27,7 +27,7 @@ export const searchUsers = async (req, res) => {
             ],
             _id: { $ne: req.user._id }
         })
-            .select('firstName lastName email role location createdAt')
+            .select('firstName lastName role location createdAt')
             .limit(25)
             .lean();
 

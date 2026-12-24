@@ -71,17 +71,19 @@ async function loadStories() {
 
 export function renderStoryCard(rawStory, currentUser) {
     const story = escapeHtmlDeep(rawStory);
-    const isHyped = rawStory.hypes.includes(currentUser._id);
+    const hypes = Array.isArray(rawStory.hypes) ? rawStory.hypes : [];
+    const comments = Array.isArray(story.comments) ? story.comments : [];
+    const isHyped = hypes.includes(currentUser?._id);
     const date = new Date(story.createdAt).toLocaleDateString();
 
     return `
         <div id="story-${story._id}" class="story-card glass-card fade-in-up" data-id="${story._id}">
             <div class="story-header">
                 <div class="story-author">
-                    <div class="avatar-sm">${story.user.firstName[0]}</div>
+                    <div class="avatar-sm">${story.user?.firstName?.[0] || 'C'}</div>
                     <div>
-                        <span class="story-username">${story.user.firstName} ${story.user.lastName}</span>
-                        <span class="story-meta">in ${story.category.name} • ${date}</span>
+                        <span class="story-username">${story.user?.firstName || 'Citizen'} ${story.user?.lastName || ''}</span>
+                        <span class="story-meta">in ${story.category?.name || 'General'} • ${date}</span>
                     </div>
                 </div>
                 <!-- Status Badge -->
@@ -96,21 +98,21 @@ export function renderStoryCard(rawStory, currentUser) {
 
             <div class="story-actions">
                 <button class="action-btn hype-btn ${isHyped ? 'active' : ''}" onclick="toggleHype('${escapeJsString(rawStory._id)}', this)">
-                    <span class="icon">🔥</span> <span class="count">${story.hypes.length}</span> Hype
+                    <span class="icon">🔥</span> <span class="count">${hypes.length}</span> Hype
                 </button>
                 <button class="action-btn comment-btn" onclick="toggleComments('${escapeJsString(rawStory._id)}')">
-                    <span class="icon">💬</span> <span class="count">${story.comments.length}</span> Comment
+                    <span class="icon">💬</span> <span class="count">${comments.length}</span> Comment
                 </button>
                 <button class="action-btn share-btn" onclick="shareStory('${escapeJsString(rawStory._id)}', '${escapeJsString(rawStory.title)}', this)">
-                    <span class="icon">📤</span> <span class="count">${story.shares}</span> Share
+                    <span class="icon">📤</span> <span class="count">${story.shares || 0}</span> Share
                 </button>
             </div>
 
             <div id="comments-${story._id}" class="story-comments-section" style="display:none;">
                 <div class="comments-list">
-                    ${story.comments.map(c => `
+                    ${comments.map(c => `
                         <div class="comment-item">
-                            <strong>${c.user.firstName}:</strong> ${c.text}
+                            <strong>${c.user?.firstName || 'Citizen'}:</strong> ${c.text}
                         </div>
                     `).join('')}
                 </div>

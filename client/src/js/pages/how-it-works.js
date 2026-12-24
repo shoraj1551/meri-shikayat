@@ -58,12 +58,12 @@ export function renderHowItWorksPage(_params, lifecycle) {
                             <div class="process-step-card">
                                 <div class="step-number">2</div>
                                 <div class="step-icon-large">🤖</div>
-                                <h3>AI Verification & Routing</h3>
-                                <p>Our intelligent system analyzes and routes your complaint automatically.</p>
+                                <h3>Verification & Routing</h3>
+                                <p>Your complaint is reviewed and routed to the appropriate department (optional AI auto-categorization is off during beta).</p>
                                 <ul class="step-details">
-                                    <li>✓ AI categorizes the issue type</li>
+                                    <li>✓ Matched by selected category & location</li>
                                     <li>✓ Verifies location and details</li>
-                                    <li>✓ Detects priority level (Low/Medium/High/Critical)</li>
+                                    <li>✓ Priority level set by administrators</li>
                                     <li>✓ Routes to correct department</li>
                                     <li>✓ Sends acknowledgment to you</li>
                                 </ul>

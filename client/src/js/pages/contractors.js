@@ -116,7 +116,8 @@ export async function renderContractorsPage() {
         // Add event listener for back link
         app.querySelector('.back-link').addEventListener('click', (e) => {
             e.preventDefault();
-            window.history.back();
+            if (window.router?.navigate) window.router.navigate('/');
+            else window.history.pushState({}, '', '/');
         });
     } catch (error) {
         console.error('Error loading contractors:', error);

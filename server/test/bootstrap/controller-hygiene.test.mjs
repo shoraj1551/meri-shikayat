@@ -28,6 +28,7 @@ test('read and search controllers apply escaping, lean reads, bounds, and parall
     assert.match(social, /Message\.aggregate\(/);
     assert.match(social, /\.limit\(25\)/);
     assert.match(social, /\.limit\(200\)/);
+    assert.doesNotMatch(social, /\.select\(['"][^'"]*\bemail\b[^'"]*['"]\)/, 'social search must not expose citizen email addresses');
     assert.match(adminComplaints, /escapeRegex/);
     assert.match(adminComplaints, /Promise\.all\(/);
     assert.match(adminComplaints, /Math\.min\(100/);
@@ -36,7 +37,12 @@ test('read and search controllers apply escaping, lean reads, bounds, and parall
     assert.ok((departments.match(/\.lean\(\)/g) || []).length >= 6);
     assert.match(stories, /Math\.min\(50/);
     assert.match(stories, /if \(!complaint\) return res\.status\(404\)/);
+    assert.match(stories, /Cache-Control.*max-age=60/);
     assert.match(admin, /\.limit\(100\)/);
+    assert.match(admin, /logger\.audit\('Admin application approved'/);
+    assert.match(admin, /logger\.audit\('Admin application rejected'/);
+    assert.match(admin, /logger\.audit\('Admin permission request approved'/);
+    assert.match(admin, /logger\.audit\('Admin permission request rejected'/);
     assert.match(profile, /user\.profileCompletion !== completion/);
     assert.match(profile, /node:fs\/promises/);
 });

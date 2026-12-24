@@ -257,6 +257,7 @@ function initializeLoginListeners() {
 }
 
 function showLoginForm(role) {
+    const lang = getLanguage();
     const roleSelectionStep = document.getElementById('roleSelectionStep');
     const loginFormStep = document.getElementById('loginFormStep');
     const selectedRoleBadge = document.getElementById('selectedRoleBadge');
@@ -271,27 +272,27 @@ function showLoginForm(role) {
     const roleInfo = {
         general_user: {
             icon: '👤',
-            title: 'General User Login',
-            subtitle: 'Login to access your account and manage complaints',
-            badge: 'General User'
+            title: t('login.roleForm.citizenTitle', lang),
+            subtitle: t('login.roleForm.citizenSubtitle', lang),
+            badge: t('login.role.citizen', lang)
         },
         admin: {
             icon: '🛡️',
-            title: 'Admin Login',
-            subtitle: 'Access admin dashboard and manage system',
-            badge: 'Admin'
+            title: t('login.roleForm.adminTitle', lang),
+            subtitle: t('login.roleForm.adminSubtitle', lang),
+            badge: t('login.role.admin', lang)
         },
         contractor: {
             icon: '🏗️',
-            title: 'Contractor Login',
-            subtitle: 'Access your assigned jobs and update progress',
-            badge: 'Contractor'
+            title: t('login.roleForm.contractorTitle', lang),
+            subtitle: t('login.roleForm.contractorSubtitle', lang),
+            badge: t('login.role.contractor', lang)
         },
         super_admin: {
             icon: '⭐',
-            title: 'Super Admin Login',
-            subtitle: 'Full system access and control',
-            badge: 'Super Admin'
+            title: t('login.roleForm.superAdminTitle', lang),
+            subtitle: t('login.roleForm.superAdminSubtitle', lang),
+            badge: t('login.role.superAdmin', lang)
         }
     };
 
@@ -299,6 +300,36 @@ function showLoginForm(role) {
     selectedRoleBadge.innerHTML = `<span class="role-icon-small">${info.icon}</span> ${info.badge}`;
     loginTitle.textContent = info.title;
     loginSubtitle.textContent = info.subtitle;
+
+    // Show direct Admin Portal OTP link for Admin / Super Admin
+    let adminPortalHint = document.getElementById('adminPortalHint');
+    const isAdminRole = role === 'admin' || role === 'super_admin';
+    if (isAdminRole) {
+        if (!adminPortalHint) {
+            adminPortalHint = document.createElement('div');
+            adminPortalHint.id = 'adminPortalHint';
+            adminPortalHint.className = 'role-selector-note';
+            adminPortalHint.style.marginBottom = '1rem';
+            const form = document.getElementById('loginForm');
+            form?.parentNode?.insertBefore(adminPortalHint, form);
+        }
+        adminPortalHint.innerHTML = `
+            <span class="note-icon">🔐</span>
+            <span>
+                <span data-i18n="login.adminPortalNotice">${t('login.adminPortalNotice', lang)}</span>
+                <a href="/admin/login" class="auth-link" style="margin-left: 0.35rem;" data-i18n="login.adminPortalLink">${t('login.adminPortalLink', lang)}</a>
+            </span>
+        `;
+        adminPortalHint.style.display = 'flex';
+        const portalLink = adminPortalHint.querySelector('a[href="/admin/login"]');
+        portalLink?.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (window.router?.navigate) window.router.navigate('/admin/login');
+            else window.location.href = '/admin/login';
+        });
+    } else if (adminPortalHint) {
+        adminPortalHint.style.display = 'none';
+    }
 
     // Scroll to top
     window.scrollTo(0, 0);

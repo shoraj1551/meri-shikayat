@@ -157,9 +157,9 @@ function renderUserCards(users, containerId) {
 
     container.innerHTML = users.map(u => `
         <div class="user-card-premium">
-            <div class="uc-avatar">${u.firstName[0]}</div>
+            <div class="uc-avatar">${u.firstName?.[0] || 'U'}</div>
             <div class="uc-info">
-                <h4>${u.firstName} ${u.lastName}</h4>
+                <h4>${u.firstName || 'Citizen'} ${u.lastName || ''}</h4>
                 <p>📍 ${u.location?.city || 'Citizen'}</p>
             </div>
             <div class="uc-actions">

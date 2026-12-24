@@ -5,9 +5,9 @@
 
 import { getSocialFeeds, formatTimestamp, formatNumber } from '../services/social-media.service.js';
 import { escapeHtml, safeUrl } from '../utils/html.js';
-import { getLanguage } from '../i18n/translations.js';
+import { getLanguage, renderLanguageSwitcher, bindLanguageSwitcher } from '../i18n/translations.js';
 
-export function renderFollowUsPage() {
+export function renderFollowUsPage(_params, lifecycle) {
     const app = document.getElementById('app');
     const lang = getLanguage();
 
@@ -16,7 +16,10 @@ export function renderFollowUsPage() {
         <div class="follow-us-page">
             <header class="follow-header">
                 <div class="container">
-                    <a href="/" class="back-link">← ${lang === 'hi' ? 'होम पर वापस जाएं' : 'Back to Home'}</a>
+                    <div class="auth-header-actions" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;">
+                        <a href="/" class="back-link">← ${lang === 'hi' ? 'होम पर वापस जाएं' : 'Back to Home'}</a>
+                        ${renderLanguageSwitcher(lang, 'light')}
+                    </div>
                     <h1 class="page-title">${lang === 'hi' ? 'हमें फॉलो करें' : 'Follow Us'}</h1>
                     <p class="page-subtitle">${lang === 'hi' ? 'हमारे सोशल मीडिया पर जुड़ें और नवीनतम अपडेट प्राप्त करें' : 'Connect with us on social media for latest updates'}</p>
                 </div>
@@ -33,19 +36,27 @@ export function renderFollowUsPage() {
         </div>
     `;
 
+    bindLanguageSwitcher(app, lifecycle);
+
     // Load social feeds
     getSocialFeeds().then(response => {
         if (response.success && response.configured) {
-            renderSocialFeeds(response.data, lang);
+            renderSocialFeeds(response.data, lang, lifecycle);
         } else {
             app.querySelector('.follow-content').innerHTML = `
-                <div class="container"><div class="empty-state">
-                    <h2>Live social feeds are not connected</h2>
-                    <p>Use the official profile links below instead of displaying unverified posts.</p>
-                    <a href="https://facebook.com/merishikayat" target="_blank" rel="noopener noreferrer">Facebook</a>
-                    <a href="https://instagram.com/merishikayat" target="_blank" rel="noopener noreferrer">Instagram</a>
-                    <a href="https://twitter.com/merishikayat" target="_blank" rel="noopener noreferrer">X / Twitter</a>
-                </div></div>`;
+                <div class="container">
+                    <div class="empty-state">
+                        <h2>${lang === 'hi' ? 'लाइव सोशल फीड अभी जुड़े नहीं हैं' : 'Live social feeds are not connected yet'}</h2>
+                        <p>${lang === 'hi' ? 'असत्यापित पोस्ट दिखाने के बजाय, नीचे दिए गए आधिकारिक प्रोफाइल लिंक से जुड़ें।' : 'Instead of showing unverified posts, connect with us directly using our official profiles below.'}</p>
+                        <div class="social-buttons" style="margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center;">
+                            <a href="https://facebook.com/merishikayat" target="_blank" rel="noopener noreferrer" class="social-btn facebook-btn">📘 Facebook</a>
+                            <a href="https://instagram.com/merishikayat" target="_blank" rel="noopener noreferrer" class="social-btn instagram-btn">📷 Instagram</a>
+                            <a href="https://twitter.com/merishikayat" target="_blank" rel="noopener noreferrer" class="social-btn twitter-btn">𝕏 X / Twitter</a>
+                            <a href="https://reddit.com/user/merishikayat" target="_blank" rel="noopener noreferrer" class="social-btn reddit-btn">🤖 Reddit</a>
+                            <a href="https://youtube.com/@merishikayat" target="_blank" rel="noopener noreferrer" class="social-btn youtube-btn">▶️ YouTube</a>
+                        </div>
+                    </div>
+                </div>`;
         }
     }).catch(error => {
         console.error('Failed to load social feeds:', error);
@@ -58,26 +69,27 @@ export function renderFollowUsPage() {
         `;
     });
 
-    // Add event listener for back link
-    setTimeout(() => {
-        const backLink = app.querySelector('.back-link');
-        if (backLink) {
-            backLink.addEventListener('click', (e) => {
-                e.preventDefault();
-                window.history.back();
-            });
-        }
-    }, 100);
+    const backLink = app.querySelector('.back-link');
+    if (backLink) {
+        backLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (window.router?.navigate) window.router.navigate('/');
+            else window.history.pushState({}, '', '/');
+        });
+    }
 }
 
-function renderSocialFeeds(feeds, lang) {
+function renderSocialFeeds(feeds, lang, lifecycle) {
     const app = document.getElementById('app');
 
     app.innerHTML = `
         <div class="follow-us-page">
             <header class="follow-header">
                 <div class="container">
-                    <a href="/" class="back-link">← ${lang === 'hi' ? 'होम पर वापस जाएं' : 'Back to Home'}</a>
+                    <div class="auth-header-actions" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;">
+                        <a href="/" class="back-link">← ${lang === 'hi' ? 'होम पर वापस जाएं' : 'Back to Home'}</a>
+                        ${renderLanguageSwitcher(lang, 'light')}
+                    </div>
                     <h1 class="page-title">${lang === 'hi' ? 'हमें फॉलो करें' : 'Follow Us'}</h1>
                     <p class="page-subtitle">${lang === 'hi' ? 'हमारे सोशल मीडिया पर जुड़ें और नवीनतम अपडेट प्राप्त करें' : 'Connect with us on social media for latest updates'}</p>
                 </div>
@@ -273,6 +285,8 @@ function renderSocialFeeds(feeds, lang) {
             </main>
         </div>
     `;
+
+    bindLanguageSwitcher(app, lifecycle);
 
     // Re-attach back link event listener
     const backLink = app.querySelector('.back-link');

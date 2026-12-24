@@ -216,7 +216,7 @@ export function renderFAQPage(_params, lifecycle) {
                                     <span class="faq-toggle">+</span>
                                 </div>
                                 <div class="faq-answer">
-                                    <p>Your complaint is automatically routed to the appropriate local authority based on category and location. Our AI helps ensure it reaches the right department.</p>
+                                    <p>Your complaint is routed to the appropriate local authority based on the category and location you select. Optional AI-assisted routing is planned after beta.</p>
                                 </div>
                             </div>
                             
@@ -320,7 +320,7 @@ export function renderFAQPage(_params, lifecycle) {
                                     <span class="faq-toggle">+</span>
                                 </div>
                                 <div class="faq-answer">
-                                    <p>Not yet, but our website is fully mobile-responsive and works great on all devices. A dedicated mobile app is in development and coming soon!</p>
+                                    <p>Our website is a mobile-responsive Progressive Web App (PWA) that can be installed from your browser on Android, iOS, and desktop. Native app store releases are planned after the beta period.</p>
                                 </div>
                             </div>
                             
@@ -330,11 +330,11 @@ export function renderFAQPage(_params, lifecycle) {
                                     <span class="faq-toggle">+</span>
                                 </div>
                                 <div class="faq-answer">
-                                    <p>Check that your file meets these requirements:</p>
+                                    <p>Check that your file meets these upload limits (up to 5 files per complaint, max 20 MB per file):</p>
                                     <ul>
-                                        <li><strong>Images:</strong> JPG, PNG (max 5MB each)</li>
-                                        <li><strong>Videos:</strong> MP4, MOV (max 50MB)</li>
-                                        <li><strong>Audio:</strong> MP3, WAV (max 10MB)</li>
+                                        <li><strong>Images:</strong> JPG, JPEG, PNG, WebP (max 20 MB)</li>
+                                        <li><strong>Videos:</strong> MP4, WebM (max 20 MB)</li>
+                                        <li><strong>Audio:</strong> MP3, WAV (max 20 MB)</li>
                                     </ul>
                                     <p>If issues persist, try a different browser or contact support.</p>
                                 </div>

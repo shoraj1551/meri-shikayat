@@ -5,12 +5,12 @@
 import { adminService } from '../api/admin.service.js';
 import { escapeHtmlDeep } from '../utils/html.js';
 import { Loading } from '../components/loading.js';
-import { getLanguage } from '../i18n/translations.js';
+import { getLanguage, renderLanguageSwitcher, bindLanguageSwitcher } from '../i18n/translations.js';
 
 let currentAdminId = null;
 let currentAction = null;
 
-export async function renderAdminPendingPage() {
+export async function renderAdminPendingPage(_params, lifecycle) {
     const app = document.getElementById('app');
     const admin = adminService.getCurrentAdmin();
 
@@ -49,11 +49,14 @@ export async function renderAdminPendingPage() {
             </aside>
 
             <main class="main-content">
-                <header class="top-bar">
+                <header class="top-bar" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
                     <h1 class="page-title">Pending Admin Approvals</h1>
-                    <button class="btn btn-outline" onclick="window.router.navigate('/admin/dashboard')">
-                        <span class="btn-icon">←</span> Back
-                    </button>
+                    <div style="display:flex;align-items:center;gap:0.75rem;">
+                        ${renderLanguageSwitcher(getLanguage(), 'light')}
+                        <button class="btn btn-outline" onclick="window.router.navigate('/admin/dashboard')">
+                            <span class="btn-icon">←</span> Back
+                        </button>
+                    </div>
                 </header>
 
                 <div id="loadingState">${Loading.state('loading', { message: 'Loading pending registrations', count: 3 })}</div>
@@ -113,6 +116,8 @@ export async function renderAdminPendingPage() {
             </div>
         </div>
     `;
+
+    bindLanguageSwitcher(app, lifecycle);
 
     // Handle logout
     document.getElementById('logoutBtn').addEventListener('click', async () => {

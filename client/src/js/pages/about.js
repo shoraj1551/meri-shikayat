@@ -46,20 +46,20 @@ export function renderAboutPage(_params, lifecycle) {
                             
                             <div class="stats-grid">
                                 <div class="stat-card">
-                                    <div class="stat-number">50,000+</div>
-                                    <div class="stat-label">Active Users</div>
+                                    <div class="stat-number">Live</div>
+                                    <div class="stat-label">Verified Stats on Success Stories</div>
                                 </div>
                                 <div class="stat-card">
-                                    <div class="stat-number">1,00,000+</div>
-                                    <div class="stat-label">Complaints Resolved</div>
+                                    <div class="stat-number">EN / हिं</div>
+                                    <div class="stat-label">Bilingual Support</div>
                                 </div>
                                 <div class="stat-card">
-                                    <div class="stat-number">500+</div>
-                                    <div class="stat-label">Partner Departments</div>
+                                    <div class="stat-number">PWA</div>
+                                    <div class="stat-label">Mobile-Ready Web App</div>
                                 </div>
                                 <div class="stat-card">
-                                    <div class="stat-number">85%</div>
-                                    <div class="stat-label">Resolution Rate</div>
+                                    <div class="stat-number">Free</div>
+                                    <div class="stat-label">For All Citizens</div>
                                 </div>
                             </div>
                         </div>
@@ -186,39 +186,11 @@ export function renderAboutPage(_params, lifecycle) {
                         </div>
                         
                         <div class="content-card impact-card">
-                            <h3>Making a Real Difference</h3>
-                            <p>Since our launch, we've helped transform communities across India:</p>
-                            
-                            <div class="impact-stats">
-                                <div class="impact-item">
-                                    <span class="impact-icon">🚮</span>
-                                    <div>
-                                        <strong>25,000+</strong>
-                                        <p>Sanitation issues resolved</p>
-                                    </div>
-                                </div>
-                                <div class="impact-item">
-                                    <span class="impact-icon">🛣️</span>
-                                    <div>
-                                        <strong>15,000+</strong>
-                                        <p>Road repairs completed</p>
-                                    </div>
-                                </div>
-                                <div class="impact-item">
-                                    <span class="impact-icon">💧</span>
-                                    <div>
-                                        <strong>10,000+</strong>
-                                        <p>Water supply issues fixed</p>
-                                    </div>
-                                </div>
-                                <div class="impact-item">
-                                    <span class="impact-icon">⚡</span>
-                                    <div>
-                                        <strong>8,000+</strong>
-                                        <p>Electricity problems solved</p>
-                                    </div>
-                                </div>
-                            </div>
+                            <h3>Transparent, Real-Time Impact</h3>
+                            <p>We report only verified counts calculated directly from persisted complaints rather than static estimates.</p>
+                            <p style="margin-top: 1rem;">
+                                <a href="/success-stories" class="btn btn-primary">View Verified Impact Stats</a>
+                            </p>
                         </div>
                     </section>
 
